@@ -122,8 +122,8 @@ def build():
     (SOURCE / 'build.json').write_text(json.dumps(build_info, indent=2) + '\n')
     title = 'Development documentation' if version == 'development' else f'Documentation version `{version}`'
     (SOURCE / 'version.md').write_text(
-        f'# Documentation version\n\n{title} from source commit '
-        f'[`{head}`](https://github.com/Living-Proof-Labs/robot-capability-specs/commit/{head})' + (' with local changes' if dirty else '') + '.\n\n'
+        f'# Documentation version\n\n{title} from '
+        f'[its source commit](https://github.com/Living-Proof-Labs/robot-capability-specs/commit/{head})' + (' with local changes' if dirty else '') + '.\n\n'
         'Catalog tags version the bundle; contract revisions identify individual contracts. '
         'Historical rendered manuals are unavailable; consult '
         '[published source tags](https://github.com/Living-Proof-Labs/robot-capability-specs/tags).\n\n'
@@ -132,7 +132,7 @@ def build():
         'are published bundle versions, not this documentation build identity.\n')
     config = (ROOT / 'zensical.yml').read_text()
     identity = (f'<a href="https://github.com/Living-Proof-Labs/robot-capability-specs/commit/{head}">'
-                f'Docs: {version} · {head[:12]}</a>' + (' (local changes)' if dirty else ''))
+                f'Docs: {version}</a>' + (' (local changes)' if dirty else ''))
     footer = ('<a href="https://docs.livingprooflabs.com/">Documentation home</a> · '
               '<a href="https://github.com/Living-Proof-Labs/robot-capability-specs">Source</a> · '
               '<a href="https://github.com/Living-Proof-Labs/robot-capability-specs/issues">Help / report an issue</a> · '
