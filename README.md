@@ -17,19 +17,26 @@ and conformance evidence independently of geometry and consumers. The
 with named places and a MuJoCo/Gazebo matrix. This catalog contains their specifications
 and parser checks, not world assets or engine execution.
 
-To execute the thin reference demo, follow
-[capability-verifier v1.0.1](https://github.com/Living-Proof-Labs/capability-verifier/tree/v1.0.1).
-With Git, Docker Compose v2 and Task 3.54.0 installed, and Docker running:
+To execute the thin reference demo, follow capability-verifier's own
+[Quickstart](https://github.com/Living-Proof-Labs/capability-verifier#quickstart).
+With Git, Docker Compose v2 and Task 3.54.0 installed, and Docker running, resolve
+the verifier's latest release tag, then clone that tag:
 
 ```sh
-git clone --branch v1.0.1 https://github.com/Living-Proof-Labs/capability-verifier.git
+tag=$(git ls-remote --tags --refs --sort=-v:refname \
+  https://github.com/Living-Proof-Labs/capability-verifier.git 'v*' \
+  | awk 'NR==1 { sub(/^.*\//, "", $2); print $2 }')
+git clone --branch "$tag" https://github.com/Living-Proof-Labs/capability-verifier.git
 cd capability-verifier
 task demo
 ```
 
-That released verifier consumes catalog **v1.1.0** with commit and content-hash
-verification. It does not automatically consume newer catalog releases.
-[View its 26-test report](https://github.com/Living-Proof-Labs/capability-verifier/runs/120847135184).
+capability-verifier publishes a release only after its own CI run passes `task demo`
+at that commit, so this path is one its CI has run. The verifier pins the catalog release
+it consumes in its `specs.lock.json`, with commit and content-hash verification; it does
+not automatically consume newer catalog releases. Its
+[latest release](https://github.com/Living-Proof-Labs/capability-verifier/releases/latest)
+attaches that run's verified reports.
 Passing expectation tests include correctly detected FAIL and INSUFFICIENT_EVIDENCE
 fixture grades; they are not robot safety certification. The catalog's capability checks cover
 document formatting and Gherkin parsing, not runtime robot behavior.
