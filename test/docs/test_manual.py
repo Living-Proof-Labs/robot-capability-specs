@@ -181,6 +181,52 @@ def test_historical_content_anchors(output):
         assert set(anchors) <= document.ids, (path, set(anchors) - document.ids)
 
 
+# Any 7-40 character lowercase hex run counts as a commit SHA in visible text (#118, #120).
+COMMIT_SHA = re.compile(r'(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])')
+# Visible values that match COMMIT_SHA but are not commits. Each entry must still be shown somewhere.
+NOT_COMMITS = {
+    '40452444868': 'GitHub Actions run id in .github/PAGES.md',
+}
+
+
+class ShownText(HTMLParser):
+    """Text a reader sees: link targets, other attributes, scripts and styles are excluded."""
+
+    def __init__(self, source):
+        super().__init__()
+        self.hidden, self.text = 0, []
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        self.hidden += tag in ('script', 'style')
+
+    def handle_endtag(self, tag):
+        self.hidden -= tag in ('script', 'style')
+
+    def handle_data(self, value):
+        if not self.hidden:
+            self.text.append(value)
+
+
+def test_no_page_or_search_result_shows_a_commit_sha(output):
+    """#120: authored pages showed provenance SHAs; keep them as link targets with descriptive labels."""
+    root = output / 'html'
+    shown = {str(path.relative_to(root)): ' '.join(ShownText(path.read_text()).text)
+             for path in root.rglob('*.html')}
+    assert len(shown) > 10
+    for item in json.loads((root / 'search.json').read_text())['items']:
+        shown[f'search.json {item["location"]}'] = ' '.join(
+            [item['title'], *ShownText(item['text']).text])
+    found = {where: hits for where, text in shown.items()
+             if (hits := [hit for hit in COMMIT_SHA.findall(text) if hit not in NOT_COMMITS])}
+    assert found == {}
+    every = ' '.join(shown.values())
+    assert [value for value in NOT_COMMITS if value not in every] == []
+    # Provenance stays reachable as a link: a SHA in an href is fine.
+    assert '/commit/971b39ee845a18c50da627a7410d22e3b98171f9' in (
+        root / 'specs/scenarios/walk-corner-left/index.html').read_text()
+
+
 def test_native_task_reference_is_fresh(output):
     records = json.loads((output / 'html/task-reference.json').read_text())
     build = json.loads((output / 'html/build.json').read_text())
