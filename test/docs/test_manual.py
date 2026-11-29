@@ -193,34 +193,15 @@ NOT_COMMITS = {
 }
 
 
-class ShownText(HTMLParser):
-    """Text a reader sees: link targets, other attributes, scripts and styles are excluded."""
-
-    def __init__(self, source):
-        super().__init__()
-        self.hidden, self.text = 0, []
-        self.feed(source)
-
-    def handle_starttag(self, tag, attrs):
-        self.hidden += tag in ('script', 'style')
-
-    def handle_endtag(self, tag):
-        self.hidden -= tag in ('script', 'style')
-
-    def handle_data(self, value):
-        if not self.hidden:
-            self.text.append(value)
-
-
 def test_no_page_or_search_result_shows_a_commit_sha(output):
     """#120: authored pages showed provenance SHAs; keep them as link targets with descriptive labels."""
     root = output / 'html'
-    shown = {str(path.relative_to(root)): ' '.join(ShownText(path.read_text()).text)
+    shown = {str(path.relative_to(root)): ' '.join(VisibleText(path.read_text()).text)
              for path in root.rglob('*.html')}
     assert len(shown) > 10
     for item in json.loads((root / 'search.json').read_text())['items']:
         shown[f'search.json {item["location"]}'] = ' '.join(
-            [item['title'], *ShownText(item['text']).text])
+            [item['title'], *VisibleText(item['text']).text])
     found = {where: hits for where, text in shown.items()
              if (hits := [hit for hit in COMMIT_SHA.findall(text) if hit not in NOT_COMMITS])}
     assert found == {}
