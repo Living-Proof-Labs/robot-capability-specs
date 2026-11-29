@@ -90,7 +90,8 @@ def test_version(output):
     version = ' '.join(' '.join(page.text).split())
     # The commit stays reachable as a link target, never as visible text (#118).
     assert f'https://github.com/Living-Proof-Labs/robot-capability-specs/commit/{build["revision"]}' in page.links
-    assert not re.search(r'(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])', version), version
+    shown = ' '.join(VisibleText((output / 'html/version.html').read_text()).text)
+    assert not re.search(r'(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])', shown), shown
     label = 'Development documentation' if build['version'] == 'development' else f'Documentation version {build["version"]}'
     assert label in version
     assert ('with local changes' in version) == build['dirty']
