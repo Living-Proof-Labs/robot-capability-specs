@@ -36,7 +36,7 @@ never derive a single overall capability grade from this matrix.
 The accompanying Gherkin is explanatory and parser-tested here. Actual execution,
 portable records and expectation tests are available in
 [capability-verifier v1.2.0](https://github.com/Living-Proof-Labs/capability-verifier/tree/v1.2.0),
-released from commit `b5bab777978c81e03f52ab98c082158816a72975`.
+released from [its release commit](https://github.com/Living-Proof-Labs/capability-verifier/commit/b5bab777978c81e03f52ab98c082158816a72975).
 Run `task matrix` and `task matrix:report` from that released checkout.
 The temporary feature-branch exception has ended; the adapter and all its matrix
 inputs use published version tags.

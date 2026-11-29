@@ -173,8 +173,8 @@ unchanged solely for historical consumers and evidence. Do not relabel old runs
 or infer support for the new identity from support for `walk-corner`.
 
 Use `hallway-corner` content 0.2.0 from
-[livingproof-worlds v1.4.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v1.4.0),
-commit `971b39ee845a18c50da627a7410d22e3b98171f9`. Its `forward` traversal binds
+[livingproof-worlds v1.4.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v1.4.0)
+([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/971b39ee845a18c50da627a7410d22e3b98171f9)). Its `forward` traversal binds
 `spawn-west`, `route-forward` and `end-north`: west arm → corner → north arm.
 The spawn yaw is 0 degrees, facing inward. [world-source.json](world-source.json)
 records the released source and checksums; it is authoring provenance, not an

@@ -12,8 +12,8 @@ CLI or runtime in this repository; no command or API reference is invented.
 
 The initial gaps were no browsable manual, no authoring entry point, no manual
 artifact or browser checks, and no development-container configuration. This
-initial #14 change adopted the shared working baseline resolved to
-`dd4b0391a9a66fa7944f6655aac57c67d3f8c002`. At that time, the separately pinned
+initial #14 change adopted the shared working baseline at
+[its resolved commit](https://github.com/Living-Proof-Labs/collaboration-guidelines/commit/dd4b0391a9a66fa7944f6655aac57c67d3f8c002). At that time, the separately pinned
 release workflow remained unchanged. That pin, and the workflow pins that
 followed it, are recorded in
 [ADR 0002](adr/0002-shared-release-workflow.md). No local `.agents/skills` exist.
@@ -90,8 +90,8 @@ it does not imply that every installed consumer uses that catalog version.
 ## Documentation ownership adoption
 
 Issue [#16](https://github.com/Living-Proof-Labs/robot-capability-specs/issues/16)
-adopts the guidelines release resolved to
-`52a2f274576dab20e96ee1152b6c8d187cfbf377`. Shared mechanics now link to their
+adopts the guidelines release at
+[its resolved commit](https://github.com/Living-Proof-Labs/collaboration-guidelines/commit/52a2f274576dab20e96ee1152b6c8d187cfbf377). Shared mechanics now link to their
 released owner; catalog semantics, source paths, historical headings and the
 maintainer-approval override stay here. The prepared #14 publication cleanup is
 included rather than published as a second PR. That adoption left the release
@@ -115,8 +115,8 @@ and executable dependencies remain pinned to explicit releases.
 ## Shared documentation brand
 
 Issue [#44](https://github.com/Living-Proof-Labs/robot-capability-specs/issues/44)
-adopts the released guidelines and docs brand at v7.10.9, commit
-`c5fa9d9794d0ebd289f51b247fe7872de0db9c27`. The root
+adopts the released guidelines and docs brand at v7.10.9
+([resolved commit](https://github.com/Living-Proof-Labs/collaboration-guidelines/commit/c5fa9d9794d0ebd289f51b247fe7872de0db9c27)). The root
 `docs-brand.lock.json` records the tag, resolved commit, source path and SHA-256.
 The build downloads that immutable source, rejects checksum mismatches, and
 stages it as `assets/brand.css`; no editable stylesheet copy is maintained here.
@@ -133,7 +133,7 @@ not implemented here.
 
 ## Remaining adoption work
 
-The 2026-11-18 audit of main `814764b1bbf8f17a33b248e56fef8381bbd05648`
+The 2026-11-18 audit of [main at that commit](https://github.com/Living-Proof-Labs/robot-capability-specs/commit/814764b1bbf8f17a33b248e56fef8381bbd05648)
 confirmed the v7.10.9 guidance, verification-agent comment requirement and brand
 lock are present. Issue #14 is closed as completed. The Pages API reports
 `https_enforced: true`. Live `build.json` identifies that same clean revision,
