@@ -30,7 +30,7 @@ successful verification. The Pages transfer artifact contains only public HTML.
 ## Published revision
 
 [Pages run 40452444868](https://github.com/Living-Proof-Labs/robot-capability-specs/actions/runs/40452444868)
-published source `323ebcec62b68633987a2c44f87230639a4cb3c8` on 2026-10-27,
+published [its source commit](https://github.com/Living-Proof-Labs/robot-capability-specs/commit/323ebcec62b68633987a2c44f87230639a4cb3c8) on 2026-10-27,
 also released as catalog v1.2.2. The live `build.json` records that exact revision,
 `dirty: false`, and Zensical 0.0.73. The manual follows published catalog releases; subsequent deployments
 show their own exact source identity rather than retaining a historical manual.

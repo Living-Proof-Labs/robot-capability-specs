@@ -185,6 +185,68 @@ def test_historical_content_anchors(output):
         assert set(anchors) <= document.ids, (path, set(anchors) - document.ids)
 
 
+# Any 7-40 character lowercase hex run counts as a commit SHA in visible text (#118, #120).
+COMMIT_SHA = re.compile(r'(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])')
+# Visible values that match COMMIT_SHA but are not commits. Each entry must still be shown somewhere.
+NOT_COMMITS = {
+    '40452444868': 'GitHub Actions run id in .github/PAGES.md',
+}
+
+
+def test_no_page_or_search_result_shows_a_commit_sha(output):
+    """#120: authored pages showed provenance SHAs; keep them as link targets with descriptive labels."""
+    root = output / 'html'
+    shown = {str(path.relative_to(root)): ' '.join(VisibleText(path.read_text()).text)
+             for path in root.rglob('*.html')}
+    assert len(shown) > 10
+    for item in json.loads((root / 'search.json').read_text())['items']:
+        shown[f'search.json {item["location"]}'] = ' '.join(
+            [item['title'], *VisibleText(item['text']).text])
+    found = {where: hits for where, text in shown.items()
+             if (hits := [hit for hit in COMMIT_SHA.findall(text) if hit not in NOT_COMMITS])}
+    assert found == {}
+    every = ' '.join(shown.values())
+    assert [value for value in NOT_COMMITS if value not in every] == []
+    # Provenance stays reachable as a link: a SHA in an href is fine.
+    assert '/commit/971b39ee845a18c50da627a7410d22e3b98171f9' in (
+        root / 'specs/scenarios/walk-corner-left/index.html').read_text()
+
+
+# Authored provenance that #120 moved from visible SHAs into link targets: page -> (repository, commit).
+AUTHORED_COMMIT_LINKS = {
+    'docs/adr/0002-shared-release-workflow.html': [
+        ('collaboration-guidelines', 'a1b3425b9bce95252de9ba516b5008b1bfbeb78f'),
+        ('robot-capability-specs', '4902238ff9817c5aa130964c87cfa4bab36854e7'),
+        ('robot-capability-specs', '411b8e2752dad592d7ae6493aad66156d650135e'),
+        ('robot-capability-specs', '7c9b82b2dd2207efd019ff0ac16fc4a02a7d4e3b'),
+        ('collaboration-guidelines', '5dfe37c3707a76498157c6ba3320ec1bf4f5d93d'),
+    ],
+    'docs/verification.html': [
+        ('collaboration-guidelines', 'dd4b0391a9a66fa7944f6655aac57c67d3f8c002'),
+        ('collaboration-guidelines', '52a2f274576dab20e96ee1152b6c8d187cfbf377'),
+        ('collaboration-guidelines', 'c5fa9d9794d0ebd289f51b247fe7872de0db9c27'),
+        ('robot-capability-specs', '814764b1bbf8f17a33b248e56fef8381bbd05648'),
+    ],
+    'github/PAGES.html': [('robot-capability-specs', '323ebcec62b68633987a2c44f87230639a4cb3c8')],
+    'specs/matrix/index.html': [('capability-verifier', 'b5bab777978c81e03f52ab98c082158816a72975')],
+    'specs/scenarios/walk-corner-left/index.html': [('livingproof-worlds', '971b39ee845a18c50da627a7410d22e3b98171f9')],
+    'specs/scenarios/walk-corner-right/index.html': [('livingproof-worlds', '971b39ee845a18c50da627a7410d22e3b98171f9')],
+}
+
+
+def test_authored_provenance_commits_stay_link_targets(output):
+    """#120: each SHA removed from visible text is still linked, with a non-SHA label."""
+    for page, commits in AUTHORED_COMMIT_LINKS.items():
+        source = (output / 'html' / page).read_text()
+        for repository, commit in commits:
+            href = f'https://github.com/Living-Proof-Labs/{repository}/commit/{commit}'
+            labels = re.findall(rf'<a href="{re.escape(href)}"[^>]*>(.*?)</a>', source, re.S)
+            assert labels, (page, href)
+            for label in labels:
+                shown = ' '.join(VisibleText(label).text).strip()
+                assert shown and not COMMIT_SHA.search(shown), (page, href, shown)
+
+
 def test_native_task_reference_is_fresh(output):
     records = json.loads((output / 'html/task-reference.json').read_text())
     build = json.loads((output / 'html/build.json').read_text())

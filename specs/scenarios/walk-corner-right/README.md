@@ -173,8 +173,8 @@ runs north arm → corner → west arm. Spawn yaw is -90 degrees, facing inward,
 and the finish is crossed westward, along -x. This is forward walking with a
 right turn; it is not backward locomotion, a mirrored world or a new geometry.
 
-The shared release is [livingproof-worlds v1.4.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v1.4.0),
-commit `971b39ee845a18c50da627a7410d22e3b98171f9`.
+The shared release is [livingproof-worlds v1.4.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v1.4.0)
+([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/971b39ee845a18c50da627a7410d22e3b98171f9)).
 [world-source.json](world-source.json) is identical to the left scenario's
 provenance record. It is authoring provenance, not another run-selection authority.
 The parameter key `exit` selects this traversal's finish segment; do not substitute

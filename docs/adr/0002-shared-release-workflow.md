@@ -9,8 +9,8 @@ The original adoption used the reusable workflow at:
 
 `Living-Proof-Labs/collaboration-guidelines/.github/workflows/semantic-release.yml@v2.0.0`
 
-Verified resolved commit: `a1b3425b9bce95252de9ba516b5008b1bfbeb78f`.
-Use the version tag in the reference; retain the SHA as verification evidence.
+Verified resolved commit: [v2.0.0 resolved commit](https://github.com/Living-Proof-Labs/collaboration-guidelines/commit/a1b3425b9bce95252de9ba516b5008b1bfbeb78f).
+Use the version tag in the reference; retain the resolved-commit link as verification evidence.
 Published tags must never be retargeted. Adopt updates through a PR after checking
 the release notes, diff, and consumer validation. Moving branches or major aliases
 are not substitutes. Third-party Actions keep their existing reviewed security pins.
@@ -38,8 +38,8 @@ Local checks cannot prove reusable-workflow access or a successful hosted releas
 
 The migration must not recreate or move existing release tags:
 
-- v1.0.0: `4902238ff9817c5aa130964c87cfa4bab36854e7`
-- v1.0.1: `411b8e2752dad592d7ae6493aad66156d650135e`
+- v1.0.0: [v1.0.0 release commit](https://github.com/Living-Proof-Labs/robot-capability-specs/commit/4902238ff9817c5aa130964c87cfa4bab36854e7)
+- v1.0.1: [v1.0.1 release commit](https://github.com/Living-Proof-Labs/robot-capability-specs/commit/411b8e2752dad592d7ae6493aad66156d650135e)
 
 After source visibility is verified, run hosted consumer checks before merge, then
 verify the post-merge generated release and tag. Keep generated notes in GitHub
@@ -48,12 +48,12 @@ release semantics remain; this changes ownership of machinery, not that policy.
 
 The caller moved to `semantic-release.yml@v2.0.3` in
 [PR #8](https://github.com/Living-Proof-Labs/robot-capability-specs/pull/8)
-(`7c9b82b2dd2207efd019ff0ac16fc4a02a7d4e3b`). The #14 manual adoption and the
-#16 ownership adoption left that release-workflow pin unchanged. The caller
+([PR #8 merge commit](https://github.com/Living-Proof-Labs/robot-capability-specs/commit/7c9b82b2dd2207efd019ff0ac16fc4a02a7d4e3b)).
+The #14 manual adoption and the #16 ownership adoption left that release-workflow pin unchanged. The caller
 moved to `semantic-release.yml@v7.10.8` in
 [PR #38](https://github.com/Living-Proof-Labs/robot-capability-specs/pull/38).
 It subsequently moved to `semantic-release.yml@v9.6.15` in
 [PR #77](https://github.com/Living-Proof-Labs/robot-capability-specs/pull/77),
-resolved to `5dfe37c3707a76498157c6ba3320ec1bf4f5d93d`. The source of the
+resolved to the [v9.6.15 resolved commit](https://github.com/Living-Proof-Labs/collaboration-guidelines/commit/5dfe37c3707a76498157c6ba3320ec1bf4f5d93d). The source of the
 current pin is the [release caller](https://github.com/Living-Proof-Labs/robot-capability-specs/blob/main/.github/workflows/release.yml).
 The historical v2.0.0 reference above records the original decision.
