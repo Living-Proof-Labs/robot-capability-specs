@@ -86,8 +86,12 @@ def test_version(output):
     html = (output / 'html/index.html').read_text()
     assert 'href="https://docs.livingprooflabs.com/robot-capability-specs/index.html"' in html
     build = json.loads((output / 'html/build.json').read_text())
-    version = ' '.join(' '.join(Document((output / 'html/version.html').read_text()).text).split())
-    assert build['revision'] in version
+    page = Document((output / 'html/version.html').read_text())
+    version = ' '.join(' '.join(page.text).split())
+    # The commit stays reachable as a link target, never as visible text (#118).
+    assert f'https://github.com/Living-Proof-Labs/robot-capability-specs/commit/{build["revision"]}' in page.links
+    shown = ' '.join(VisibleText((output / 'html/version.html').read_text()).text)
+    assert not re.search(r'(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])', shown), shown
     label = 'Development documentation' if build['version'] == 'development' else f'Documentation version {build["version"]}'
     assert label in version
     assert ('with local changes' in version) == build['dirty']
@@ -209,7 +213,7 @@ def test_all_pages_expose_exact_identity_and_root(output):
         text = ' '.join(doc.text)
         assert 'https://docs.livingprooflabs.com/' in doc.links, path
         assert f'https://github.com/Living-Proof-Labs/robot-capability-specs/commit/{build["revision"]}' in doc.links
-        assert f'Docs: {build["version"]} · {build["revision"][:12]}' in text
+        assert f'Docs: {build["version"]}' in text
         assert 'Catalog releases' in text
         assert 'https://github.com/Living-Proof-Labs/robot-capability-specs/issues' in doc.links
 
@@ -258,3 +262,40 @@ def test_shared_brand_computed_styles(browser, server, mode, accent):
     assert 'Instrument Serif' in page.locator('article h1').evaluate('(el) => getComputedStyle(el).fontFamily')
     assert 'DM Sans' in page.locator('article').evaluate('(el) => getComputedStyle(el).fontFamily')
     context.close()
+
+
+class VisibleText(HTMLParser):
+    """Rendered text only: link targets, attributes, scripts and styles are not shown."""
+
+    def __init__(self, source):
+        super().__init__()
+        self.hidden, self.text = 0, []
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        self.hidden += tag in ('script', 'style')
+
+    def handle_endtag(self, tag):
+        self.hidden -= tag in ('script', 'style')
+
+    def handle_data(self, value):
+        if not self.hidden:
+            self.text.append(value)
+
+
+def test_no_page_shows_the_build_commit_as_visible_text(output):
+    """#118: the footer read "Docs: 3.1.29 · c5babf60d4f6" and version.html the full SHA."""
+    revision = json.loads((output / 'html/build.json').read_text())['revision']
+    assert re.fullmatch(r'[0-9a-f]{40}', revision)
+    pages = [path for path in (output / 'html').rglob('*.html')]
+    assert len(pages) > 10
+    for path in pages:
+        source = path.read_text()
+        text = ' '.join(VisibleText(source).text)
+        shown = [
+            token for token in re.findall(r'(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])', text)
+            if revision.startswith(token)
+        ]
+        assert shown == [], (path.relative_to(output), shown)
+        if path.name != '404.html':
+            assert f'/commit/{revision}"' in source, path
