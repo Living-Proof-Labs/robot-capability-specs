@@ -5,7 +5,10 @@ on:
   merge_group:
     types: [checks_requested]
   push:
-    branches: ['**']
+    # The merge queue's own push to gh-readonly-queue/** is covered by merge_group;
+    # running there too adds a second "Repository verification gate" check run that
+    # branch protection can see unfinished when the queue merges.
+    branches: ['**', '!gh-readonly-queue/**']
   workflow_call:
     inputs:
       delivery:
