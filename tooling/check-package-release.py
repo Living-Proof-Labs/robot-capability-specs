@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Verify a built Python package matches the release candidate before tagging.
 
+``--development <commit>`` instead builds the committed tree with no version, as a
+main push does before `release`, and requires one development version throughout.
+
 The candidate tag does not exist until semantic-release publishes it. The build
 reads that future version from LIVINGPROOF_PACKAGE_VERSION (the shared
 resolver's PEP 440 version) or from an exact ``vX.Y.Z`` tag already on HEAD.
@@ -149,8 +152,31 @@ def check(event_commit, candidate_commit, version, tag):
             )
 
 
+def check_development(event_commit):
+    """Release-first (#125): build the package on a main push before `release`.
+
+    No forecast exists (collaboration-guidelines releases.md L174-180), so the build
+    gets no version: every artifact must be the same development version.
+    """
+    if not re.fullmatch(r"[0-9a-f]{40}", event_commit) or git("rev-parse", "HEAD") != event_commit:
+        raise ValueError("The unversioned build must be of the event and checked-out commit")
+    env = os.environ.copy()
+    env.pop("LIVINGPROOF_PACKAGE_VERSION", None)
+    built = built_versions(Path.cwd(), env)
+    found = set(built.values())
+    if len(found) != 1:
+        raise ValueError(f"Built package versions disagree: {built}")
+    version = found.pop()
+    if not re.fullmatch(r"0\.0\.0\.dev0\+(?:local|g[0-9a-f]{12,})", version):
+        raise ValueError(f"The unversioned build {version!r} must be a development version")
+    print(f"Unversioned package build {version} for {event_commit}")
+
+
 if __name__ == "__main__":
     try:
-        check(*sys.argv[1:])
+        if sys.argv[1:2] == ["--development"]:
+            check_development(*sys.argv[2:])
+        else:
+            check(*sys.argv[1:])
     except (TypeError, ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))

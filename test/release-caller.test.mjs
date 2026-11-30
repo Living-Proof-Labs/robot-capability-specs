@@ -46,7 +46,9 @@ test('shared release source is an explicit version tag, never a moving branch or
 test('publication waits for local verification and retains main/off-switch restrictions', () => {
   const { candidate, 'package-parity': parity, release } = workflow.jobs;
   const { manual, 'deploy-manual': deploy, 'replay-manual': replay } = workflow.jobs;
-  assert.deepEqual(candidate.with, { 'replay-tag': "${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || '' }}" });
+  // Release-first (#125): the forecast is only for the workflow_dispatch replay; the
+  // graph is pinned in release-first.test.mjs.
+  assert.deepEqual(candidate.with, { 'replay-tag': '${{ inputs.release_tag }}' });
   assert.equal(manual.needs, 'candidate');
   assert.equal(manual.uses, './.github/workflows/verify.yml');
   assert.equal(manual.with.delivery, true);
@@ -56,23 +58,14 @@ test('publication waits for local verification and retains main/off-switch restr
   assert.deepEqual(replay.needs, ['candidate', 'manual']);
   assert.match(replay.if, /github.event_name == 'workflow_dispatch'/);
   assert.equal(replay.with.release_tag, '${{ inputs.release_tag }}');
-  assert.equal(parity.needs, 'candidate');
-  assert.deepEqual(release.needs, ['candidate', 'package-parity', 'manual']);
-  assert.match(release.if, /needs\.candidate\.outputs\.version != ''/);
-  assert.deepEqual(release.with, {
-    'expected-version': '${{ needs.candidate.outputs.version }}',
-    'expected-commit': '${{ needs.candidate.outputs.commit }}',
-  });
-  const check = parity.steps.find(step => step.name === 'Check the built Python package matches the release candidate before tagging');
+  assert.equal(parity.needs, undefined);
+  assert.deepEqual(release.needs, ['verify', 'package-parity']);
+  assert.equal(release.with, undefined);
+  const check = parity.steps.find(step => step.name === 'Build the Python package with no version before tagging');
   assert.equal(parity.steps[0].with.ref, '${{ github.sha }}');
   assert.equal(parity.steps[0].with['persist-credentials'], false);
-  assert.equal(check.run, 'python3 tooling/check-package-release.py "$GITHUB_SHA" "$CANDIDATE_COMMIT" "$CANDIDATE_VERSION" "$CANDIDATE_TAG"');
-  assert.deepEqual(check.env, {
-    CANDIDATE_VERSION: '${{ needs.candidate.outputs.version }}',
-    CANDIDATE_TAG: '${{ needs.candidate.outputs.git-tag }}',
-    CANDIDATE_COMMIT: '${{ needs.candidate.outputs.commit }}',
-    LIVINGPROOF_PACKAGE_VERSION: '${{ needs.candidate.outputs.pep440-version }}',
-  });
+  assert.equal(check.run, 'python3 tooling/check-package-release.py --development "$GITHUB_SHA"');
+  assert.equal(check.env, undefined);
   assert.deepEqual(workflow.on.push.branches, ['main']);
   assert.equal(workflow.on.pull_request, undefined);
   assert.equal(workflow.on.pull_request_target, undefined);

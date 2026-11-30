@@ -27,9 +27,10 @@ test('PR and release callers share the verified manual while previews and exampl
   assert.ok(jobs.verify.steps.some(s => s.run === 'task verify'));
   assert.match(jobs['artifact-readback'].if, /needs.verify.result == 'success'/);
   assert.deepEqual(jobs['artifact-readback'].permissions, { contents: 'read' });
-  assert.match(release.jobs.release.if, /sealed_attempt == github.run_attempt/);
-  assert.match(release.jobs.release.if, /sealed_run_id == github.run_id/);
-  assert.deepEqual(release.jobs.release.needs, ['candidate', 'package-parity', 'manual']);
+  // Release-first (#125): the release is gated by verification, not a sealed forecast manual.
+  assert.deepEqual(release.jobs.release.needs, ['verify', 'package-parity']);
+  assert.equal(release.jobs['manual-release'].uses, './.github/workflows/verify.yml');
+  assert.equal(release.jobs['deploy-manual'].with.run_attempt, '${{ github.run_attempt }}');
   assert.deepEqual(Object.keys(pages.on), ['workflow_call']);
   assert.equal(pages.jobs.deploy.steps.at(-1).with.artifact_name, 'github-pages-${{ inputs.run_attempt }}');
 });
