@@ -125,7 +125,12 @@ light/dark modes. The shared stylesheet loads fonts from Google Fonts; fallback
 fonts remain available when that service is unavailable.
 
 The [release caller](https://github.com/Living-Proof-Labs/robot-capability-specs/blob/main/.github/workflows/release.yml)
-records the independently pinned shared workflow; see
+records the independently pinned shared workflow. Main is release-first: on a push,
+an unversioned catalog and manual verify and an unversioned Python package build gate
+`release`, which tags `main` first; no version forecast runs before it. Only when that
+push published `v<version>` at the exact commit does `manual-release` build and seal
+the manual from the release's version and commit, and `deploy-manual` publish it.
+The workflow_dispatch replay rebuilds an existing published tag. See
 [ADR 0002](adr/0002-shared-release-workflow.md) for adoption history. The adopted guidance and brand
 remain at v7.10.9. Historical adoption notes above describe their original revisions.
 The shared Renovate brand-lock updater is maintained in collaboration-guidelines,

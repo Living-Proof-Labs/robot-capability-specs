@@ -11,20 +11,37 @@ on:
 permissions:
   contents: read
 jobs:
+  # Release-first (#125, collaboration-guidelines releases.md L99-103 and L174-180):
+  # an unversioned verify and an unversioned package build gate `release`, which tags
+  # main first; the versioned manual is built after it from its outputs. A main push
+  # runs no forecast. Only the workflow_dispatch replay of an existing tag plans one.
   candidate:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true')
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     permissions:
       contents: read
     uses: Living-Proof-Labs/collaboration-guidelines/.github/workflows/semantic-release-candidate.yml@v9.12.0
     with:
-      replay-tag: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || '' }}
+      replay-tag: ${{ inputs.release_tag }}
+
+  verify:
+    # The catalog and manual checks with no version: nothing is sealed or uploaded for Pages.
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      (vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/verify.yml
+    with:
+      delivery: false
+      manual_version: ''
+      source_commit: ''
+      run_id: ''
+      run_attempt: ''
 
   package-parity:
-    needs: candidate
-    if: github.event_name == 'push' && needs.candidate.outputs.version != ''
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      (vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,19 +50,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Check the built Python package matches the release candidate before tagging
-        env:
-          CANDIDATE_VERSION: ${{ needs.candidate.outputs.version }}
-          CANDIDATE_TAG: ${{ needs.candidate.outputs.git-tag }}
-          CANDIDATE_COMMIT: ${{ needs.candidate.outputs.commit }}
-          # The release tag is created only after this job. The shared resolver's
-          # PEP 440 version is the version the build stamps.
-          LIVINGPROOF_PACKAGE_VERSION: ${{ needs.candidate.outputs.pep440-version }}
-        run: python3 tooling/check-package-release.py "$GITHUB_SHA" "$CANDIDATE_COMMIT" "$CANDIDATE_VERSION" "$CANDIDATE_TAG"
+      - name: Build the Python package with no version before tagging
+        run: python3 tooling/check-package-release.py --development "$GITHUB_SHA"
 
   manual:
+    # The workflow_dispatch replay rebuilds the manual for an existing published tag.
     needs: candidate
-    if: github.event_name == 'workflow_dispatch' || needs.candidate.outputs.version != ''
+    if: github.event_name == 'workflow_dispatch' && needs.candidate.outputs.version != ''
     permissions:
       contents: read
     uses: ./.github/workflows/verify.yml
@@ -57,28 +68,47 @@ jobs:
       run_attempt: ${{ needs.candidate.outputs.run-attempt }}
 
   release:
-    needs: [candidate, package-parity, manual]
+    needs: [verify, package-parity]
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      (vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true') &&
-      needs.candidate.outputs.version != '' &&
-      needs.manual.outputs.artifact_id != '' && needs.manual.outputs.artifact_digest != '' &&
-      needs.manual.outputs.version == needs.candidate.outputs.version &&
-      needs.manual.outputs.source_commit == github.sha &&
-      needs.manual.outputs.sealed_run_id == github.run_id &&
-      needs.manual.outputs.sealed_attempt == github.run_attempt
+      (vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true')
     permissions:
       contents: write
-    # The sealed manual has been re-downloaded and checked by the read-only caller.
     uses: Living-Proof-Labs/collaboration-guidelines/.github/workflows/semantic-release.yml@v9.12.0
+
+  manual-release:
+    # The manual for the release's version and commit, built only when this push
+    # published tag v<version> at github.sha.
+    needs: release
+    if: >-
+      github.event_name == 'push' &&
+      needs.release.outputs.published == 'true' &&
+      needs.release.outputs.version != '' &&
+      needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
+      needs.release.outputs.commit == github.sha
+    permissions:
+      contents: read
+    uses: ./.github/workflows/verify.yml
     with:
-      expected-version: ${{ needs.candidate.outputs.version }}
-      expected-commit: ${{ needs.candidate.outputs.commit }}
+      delivery: true
+      manual_version: ${{ needs.release.outputs.version }}
+      source_commit: ${{ needs.release.outputs.commit }}
+      run_id: ${{ github.run_id }}
+      run_attempt: ${{ github.run_attempt }}
 
   deploy-manual:
-    needs: [candidate, manual, release]
+    needs: [release, manual-release]
     if: >-
-      github.event_name == 'push' && needs.release.outputs.published == 'true'
+      github.event_name == 'push' &&
+      needs.release.outputs.published == 'true' &&
+      needs.release.outputs.version != '' &&
+      needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
+      needs.release.outputs.commit == github.sha &&
+      needs.manual-release.result == 'success' &&
+      needs.manual-release.outputs.version == needs.release.outputs.version &&
+      needs.manual-release.outputs.source_commit == github.sha &&
+      needs.manual-release.outputs.artifact_id != '' &&
+      needs.manual-release.outputs.artifact_digest != ''
     permissions:
       contents: read
       pages: write
@@ -88,10 +118,10 @@ jobs:
       release_tag: ${{ needs.release.outputs.git-tag }}
       release_version: ${{ needs.release.outputs.version }}
       source_commit: ${{ needs.release.outputs.commit }}
-      run_id: ${{ needs.candidate.outputs.run-id }}
-      run_attempt: ${{ needs.candidate.outputs.run-attempt }}
-      artifact_id: ${{ needs.manual.outputs.artifact_id }}
-      artifact_digest: ${{ needs.manual.outputs.artifact_digest }}
+      run_id: ${{ github.run_id }}
+      run_attempt: ${{ github.run_attempt }}
+      artifact_id: ${{ needs.manual-release.outputs.artifact_id }}
+      artifact_digest: ${{ needs.manual-release.outputs.artifact_digest }}
 
   replay-manual:
     needs: [candidate, manual]

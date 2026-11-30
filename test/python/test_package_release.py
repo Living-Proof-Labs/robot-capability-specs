@@ -117,6 +117,33 @@ class PackageReleaseTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("No stable release planned", result.stdout)
 
+    def development(self, event_commit=None, package_version=None):
+        env = os.environ.copy()
+        env.pop("LIVINGPROOF_PACKAGE_VERSION", None)
+        if package_version is not None:
+            env["LIVINGPROOF_PACKAGE_VERSION"] = package_version
+        return subprocess.run(
+            [sys.executable, str(CHECK), "--development", event_commit or self.commit],
+            cwd=self.root, capture_output=True, text=True, env=env,
+        )
+
+    def test_release_first_main_push_builds_an_unversioned_package(self):
+        # #125: before `release`, a main push builds the package with no forecast
+        # (releases.md L174-180). Every artifact is the same development version.
+        short = self.git("rev-parse", "--short=12", "HEAD")
+        result = self.development(package_version="9.9.9")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"0.0.0.dev0+g{short}", result.stdout)
+        moved = self.development(event_commit="f" * 40)
+        self.assertNotEqual(moved.returncode, 0)
+        self.assertIn("checked-out commit", moved.stderr)
+
+    def test_release_first_unversioned_build_refuses_a_stable_version(self):
+        self.tag("v1.2.3")
+        result = self.development()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must be a development version", result.stderr)
+
     def test_dirty_tagged_checkout_stays_a_development_version(self):
         self.tag("v1.2.3")
         (self.root / "python/MARKER").write_text("local edit\n")
