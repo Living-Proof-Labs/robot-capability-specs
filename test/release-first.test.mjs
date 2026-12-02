@@ -180,3 +180,29 @@ test('only the exact protected main draft receives verified Python release asset
     'dist/SHA256SUMS',
   ]);
 });
+
+test('PyPI can only follow a normal protected release and only OIDC publish owns a credential', () => {
+  const queue = release.jobs['queue-pypi'];
+  assert.deepEqual(queue.permissions, { contents: 'read', actions: 'write' });
+  assert.deepEqual(queue.needs, ['release', 'package-release', 'publish-release', 'deploy-manual']);
+  for (const term of ["github.event_name == 'push'", "github.ref == 'refs/heads/main'",
+    'github.ref_protected', 'needs.release.outputs.commit == github.sha']) assert.ok(queue.if.includes(term));
+  assert.equal(queue.steps.length, 1);
+  assert.match(queue.steps[0].uses, /\/dispatch-pypi@75fd9fa12193002657426e4dcd61611e1efa41f5$/);
+  const receiver = read('publish-pypi.yml');
+  assert.deepEqual(Object.keys(receiver.on), ['workflow_dispatch']);
+  assert.deepEqual(receiver.permissions, {});
+  const { prepare, publish } = receiver.jobs;
+  assert.deepEqual(prepare.permissions, { actions: 'read', contents: 'read' });
+  assert.equal(prepare.environment, undefined);
+  assert.deepEqual(publish.permissions, { 'id-token': 'write' });
+  assert.equal(publish.environment, 'pypi');
+  assert.equal(publish.needs, 'prepare');
+  for (const job of [prepare, publish]) {
+    assert.match(job.if, /github.actor == 'github-actions\[bot\]'/);
+    assert.match(job.if, /github.ref == 'refs\/heads\/main' && github.ref_protected/);
+  }
+  assert.match(prepare.steps[3].uses, /\/check-pypi-metadata@75fd9fa/);
+  assert.match(publish.steps[1].uses, /\/verify-pypi@75fd9fa/);
+  assert.match(publish.steps[2].uses, /^pypa\/gh-action-pypi-publish@7245906/);
+});
