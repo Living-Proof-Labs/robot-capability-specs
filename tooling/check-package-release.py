@@ -8,8 +8,10 @@ The candidate tag does not exist until semantic-release publishes it. The build
 reads that future version from LIVINGPROOF_PACKAGE_VERSION (the shared
 resolver's PEP 440 version) or from an exact ``vX.Y.Z`` tag already on HEAD.
 """
+import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -20,6 +22,7 @@ from pathlib import Path
 
 
 BUILD_FRONTEND = "build==1.6.1"
+PACKAGE_CHECKER = "twine==6.2.0"
 STABLE = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
 
 
@@ -81,13 +84,15 @@ def _install_version(artifact, env):
             "found = metadata.version('livingproof-scenario-parameters')\n"
             "if package.__version__ != found:\n"
             "    raise SystemExit(f'installed metadata {found!r} does not match __version__ {package.__version__!r}')\n"
+            "if package.resolve_input('mode', {'kind': 'category'}, 'sim') != 'sim':\n"
+            "    raise SystemExit('installed Scenario Parameters resolver failed')\n"
             "print(found)\n"
         )
         return _run([str(python), "-c", probe], env=env).strip()
 
 
-def built_versions(root, env):
-    """Build the committed tree and return wheel, sdist, and installed versions."""
+def built_versions(root, env, *, output=None, expected_version=None):
+    """Build the committed tree, test installed versions, and optionally retain exact assets."""
     root = Path(root)
     with tempfile.TemporaryDirectory(prefix="package-release-") as temporary:
         tmp = Path(temporary)
@@ -110,12 +115,34 @@ def built_versions(root, env):
         wheel, sdist = wheels[0], sdists[0]
         installed_env = _build_env(env)
         installed_env.pop("LIVINGPROOF_PACKAGE_VERSION", None)
-        return {
+        versions = {
             "wheel": _wheel_version(wheel),
             "sdist": _sdist_version(sdist),
             "installed": _install_version(wheel, installed_env),
             "sdist_installed": _install_version(sdist, installed_env),
         }
+        if output is not None:
+            if set(versions.values()) != {expected_version}:
+                raise ValueError(f"Refusing to stage inconsistent release versions: {versions}")
+            license_bytes = (clone / "LICENSE").read_bytes()
+            with zipfile.ZipFile(wheel) as archive:
+                name, = (item for item in archive.namelist() if item.endswith(".dist-info/licenses/LICENSE"))
+                if archive.read(name) != license_bytes:
+                    raise ValueError("Wheel Apache license differs from source")
+            with tarfile.open(sdist) as archive:
+                name, = (item for item in archive.getnames() if item.count("/") == 1 and item.endswith("/LICENSE"))
+                if archive.extractfile(name).read() != license_bytes:
+                    raise ValueError("Source distribution Apache license differs from source")
+            _run([str(python), "-m", "pip", "install", "--disable-pip-version-check", PACKAGE_CHECKER], env=build_env)
+            _run([str(python), "-m", "twine", "check", "--strict", str(wheel), str(sdist)], env=build_env)
+            output = Path(output)
+            output.mkdir()
+            sums = []
+            for artifact in (wheel, sdist):
+                shutil.copyfile(artifact, output / artifact.name)
+                sums.append(f"{hashlib.sha256(artifact.read_bytes()).hexdigest()}  {artifact.name}")
+            (output / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
+        return versions
 
 
 def _tag_commit(tag):
@@ -128,12 +155,12 @@ def _tag_commit(tag):
         return ""
 
 
-def check(event_commit, candidate_commit, version, tag):
+def check(event_commit, candidate_commit, version, tag, *, output=None):
     if not re.fullmatch(r"[0-9a-f]{40}", candidate_commit):
         raise ValueError("Missing or malformed release candidate commit")
     if candidate_commit != event_commit or git("rev-parse", "HEAD") != candidate_commit:
         raise ValueError("Release candidate must match the event and checked-out commit")
-    if not version and not tag:
+    if not version and not tag and output is None:
         print("No stable release planned; no package version needs to be checked")
         return
     if not re.fullmatch(STABLE, version):
@@ -143,7 +170,12 @@ def check(event_commit, candidate_commit, version, tag):
     existing = _tag_commit(tag)
     if existing and existing != candidate_commit:
         raise ValueError(f"Release tag {tag} points at {existing}, not the release commit {candidate_commit}")
-    built = built_versions(Path.cwd(), os.environ.copy())
+    if output is not None and existing != candidate_commit:
+        raise ValueError("Release assets require the actual tag at the verified commit")
+    env = os.environ.copy()
+    if output is not None:
+        env.pop("LIVINGPROOF_PACKAGE_VERSION", None)
+    built = built_versions(Path.cwd(), env, output=output, expected_version=version)
     for label, found in built.items():
         if found != version:
             raise ValueError(
@@ -176,6 +208,8 @@ if __name__ == "__main__":
     try:
         if sys.argv[1:2] == ["--development"]:
             check_development(*sys.argv[2:])
+        elif sys.argv[1:2] == ["--release-assets"]:
+            check(*sys.argv[2:-1], output=sys.argv[-1])
         else:
             check(*sys.argv[1:])
     except (TypeError, ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:

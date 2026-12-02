@@ -7,3 +7,4 @@ __pycache__/
 *.egg-info/
 python/build/
 python/livingproof_scenario_parameters/_version.py
+python/LICENSE
