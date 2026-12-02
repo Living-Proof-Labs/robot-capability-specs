@@ -63,28 +63,32 @@ def authenticate(tag, source, producer, repository_id, request=api, command=git,
     sender = command("show", f"{source}:{SOURCE_WORKFLOW}")
     require(re.search(r"^  queue-pypi:$", sender, re.MULTILINE), "Source predates automatic PyPI enrollment")
 
-    # The dispatch request itself is the last protected job. The receiver can start
-    # before GitHub seals that producer run. Never accept nonterminal evidence.
-    for i in range(9):
-        detail = request(f"actions/runs/{producer}")
-        repo = detail.get("head_repository") or {}
-        attempt = str(detail.get("run_attempt"))
-        require(
-            str(detail.get("id")) == producer and ID.fullmatch(attempt)
-            and detail.get("path") == SOURCE_WORKFLOW and detail.get("event") == "push"
-            and detail.get("head_branch") == "main" and detail.get("head_sha") == source
-            and repo.get("full_name") == REPO and str(repo.get("id")) == repository_id,
-            "Expected exact same-repository Catalog release push",
-        )
-        if detail.get("status") == "completed":
-            break
-        if i < 8:
-            pause(5)
-    require(successful(detail), "Catalog release did not complete successfully")
+    detail = request(f"actions/runs/{producer}")
+    repo = detail.get("head_repository") or {}
+    attempt = str(detail.get("run_attempt"))
+    require(
+        str(detail.get("id")) == producer and ID.fullmatch(attempt)
+        and detail.get("path") == SOURCE_WORKFLOW and detail.get("event") == "push"
+        and detail.get("head_branch") == "main" and detail.get("head_sha") == source
+        and repo.get("full_name") == REPO and str(repo.get("id")) == repository_id,
+        "Expected exact same-repository Catalog release push",
+    )
 
-    record = request(f"actions/runs/{producer}/attempts/{attempt}/jobs?per_page=100")
-    jobs = record["jobs"]
-    require(len(jobs) == record["total_count"], "Incomplete Catalog release job record")
+    # GitHub can start the receiver before the sender job's post steps are indexed.
+    # Wait for that exact job only; a pending or failed Pages job is irrelevant.
+    for i in range(10):
+        record = request(f"actions/runs/{producer}/attempts/{attempt}/jobs?per_page=100")
+        jobs = record["jobs"]
+        require(len(jobs) == record["total_count"], "Incomplete Catalog release job record")
+        matching = [job for job in jobs if job.get("name") == "queue-pypi"]
+        require(len(matching) <= 1, "Expected one exact Catalog sender job")
+        if matching and matching[0].get("status") == "completed":
+            break
+        if i < 9:
+            pause(10)
+    else:
+        raise ValueError("Exact Catalog sender job has not reached terminal status")
+
     for name in ("package-parity", "package-release", "publish-release", "queue-pypi"):
         job = one(jobs, name)
         require(

@@ -124,6 +124,16 @@ else:
             self.assertEqual(file.read_bytes(), (self.files / file.name).read_bytes())
         self.assertEqual((self.root / "summary").read_text(), f"checksums<<PACKAGE_HASHES\n{self.manifest}PACKAGE_HASHES\n")
 
+    def test_independent_pages_failure_does_not_block_verified_python_release(self):
+        self.run_record["conclusion"] = "failure"
+        self.jobs.append(dict(name="deploy-manual / deploy", status="completed", conclusion="failure"))
+        result = self.invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_failed_sender_cannot_authenticate(self):
+        self.jobs[3]["conclusion"] = "failure"
+        self.refused("evidence for queue-pypi")
+
     def test_manual_replay_cannot_authenticate(self):
         self.run_record["event"] = "workflow_dispatch"
         self.refused("same-repository Catalog release push")

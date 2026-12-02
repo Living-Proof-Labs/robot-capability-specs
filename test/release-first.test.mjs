@@ -184,7 +184,7 @@ test('only the exact protected main draft receives verified Python release asset
 test('PyPI can only follow a normal protected release and only OIDC publish owns a credential', () => {
   const queue = release.jobs['queue-pypi'];
   assert.deepEqual(queue.permissions, { contents: 'read', actions: 'write' });
-  assert.deepEqual(queue.needs, ['release', 'package-release', 'publish-release', 'deploy-manual']);
+  assert.deepEqual(queue.needs, ['release', 'package-release', 'publish-release']);
   for (const term of ["github.event_name == 'push'", "github.ref == 'refs/heads/main'",
     'github.ref_protected', 'needs.release.outputs.commit == github.sha']) assert.ok(queue.if.includes(term));
   assert.equal(queue.steps.length, 1);

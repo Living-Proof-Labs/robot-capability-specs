@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
-      - name: Authenticate terminal producer and retrieve original distributions
+      - name: Authenticate protected package publication and retrieve original distributions
         id: stage
         env:
           GH_TOKEN: ${{ github.token }}
