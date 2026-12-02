@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build backend that stamps the release-tag version before setuptools runs."""
 import importlib.util
+import shutil
 from pathlib import Path
 
 from setuptools.build_meta import (
@@ -20,9 +21,16 @@ def _versioning():
     return module
 
 
+LICENSE = Path(__file__).resolve().with_name("LICENSE")
+
+
 def _prepare():
     versioning = _versioning()
     version = versioning.resolve_version()
+    if versioning.in_git_checkout():
+        shutil.copyfile(LICENSE.parent.parent / "LICENSE", LICENSE)
+    elif not LICENSE.is_file():
+        raise ValueError("The source distribution is missing its Apache license")
     versioning.STAMP.write_text(
         "# SPDX-License-Identifier: Apache-2.0\n"
         "# Generated when the package is built. Do not edit.\n"
@@ -37,6 +45,7 @@ def _cleanup(versioning):
     # no tag, so its generated module is the version and must stay in place.
     if versioning.in_git_checkout():
         versioning.STAMP.unlink(missing_ok=True)
+        LICENSE.unlink(missing_ok=True)
 
 
 def get_requires_for_build_wheel(config_settings=None):

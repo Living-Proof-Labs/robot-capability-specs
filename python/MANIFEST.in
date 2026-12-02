@@ -1,2 +1,4 @@
 include livingproof_build.py
 include pyproject.toml
+include LICENSE
+include README.md

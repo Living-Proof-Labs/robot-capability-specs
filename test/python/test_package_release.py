@@ -33,10 +33,11 @@ class PackageReleaseTests(unittest.TestCase):
         ignore = shutil.ignore_patterns("__pycache__", "*.egg-info", "build", "dist", "_version.py", "VERSION")
         shutil.copytree(PROJECT, self.root / "python", ignore=ignore)
         shutil.copy(ROOT / ".gitignore", self.root / ".gitignore")
+        shutil.copy(ROOT / "LICENSE", self.root / "LICENSE")
         self.git("init", "-q")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.invalid")
-        self.git("add", "python", ".gitignore")
+        self.git("add", "python", ".gitignore", "LICENSE")
         self.git("commit", "-qm", "fixture")
         self.commit = self.git("rev-parse", "HEAD")
         self.checker = load_checker()
@@ -217,3 +218,29 @@ class PackageReleaseTests(unittest.TestCase):
         failure = self.check(self.commit, "1.2.4", "v1.2.4")
         self.assertNotEqual(failure.returncode, 0)
         self.assertIn("more than one stable release tag", failure.stderr)
+
+
+    def test_release_assets_refuse_missing_tag_then_stage_exact_originals(self):
+        tags_before = self.git("tag", "--list")
+        output = self.root / "artifacts" / "release-assets"
+        output.parent.mkdir()
+        cmd = [sys.executable, str(CHECK), "--release-assets", self.commit, self.commit,
+               "1.2.3", "v1.2.3", str(output)]
+        result = subprocess.run(cmd, cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("require the actual tag", result.stderr)
+        self.assertFalse(output.exists())
+        self.assertEqual(self.git("tag", "--list"), tags_before)
+        self.tag("v1.2.3")
+        result = subprocess.run(cmd, cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        names = {
+            "livingproof_scenario_parameters-1.2.3-py3-none-any.whl",
+            "livingproof_scenario_parameters-1.2.3.tar.gz",
+            "SHA256SUMS",
+        }
+        self.assertEqual({entry.name for entry in output.iterdir()}, names)
+        sums = subprocess.run(["sha256sum", "--check", "--strict", "SHA256SUMS"],
+                              cwd=output, capture_output=True, text=True)
+        self.assertEqual(sums.returncode, 0, sums.stderr)
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")

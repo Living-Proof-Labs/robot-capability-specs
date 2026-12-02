@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "livingproof_build"
 backend-path = ["."]
 
@@ -9,7 +9,9 @@ name = "livingproof-scenario-parameters"
 dynamic = ["version"]
 description = "Reference resolver for livingproof-scenario-parameters/0.1 and route geometry"
 requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Living Proof Labs contributors" }]
 dependencies = []
 

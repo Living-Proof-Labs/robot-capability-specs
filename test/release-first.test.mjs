@@ -14,7 +14,8 @@ const release = read('release.yml');
 const verify = read('verify.yml');
 const CANDIDATE = '/.github/workflows/semantic-release-candidate.yml@';
 const PUBLISHED_AT_THIS_COMMIT = [
-  "needs.release.outputs.published == 'true'",
+  "needs.release.outputs.draft-created == 'true'",
+  "needs.publish-release.result == 'success'",
   "needs.release.outputs.version != ''",
   "needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version)",
   'needs.release.outputs.commit == github.sha',
@@ -89,7 +90,7 @@ test('every forecast caller skips a main push', () => {
 });
 
 test('nothing on the release path reads the forecast', () => {
-  for (const name of ['verify', 'package-parity', 'release', 'manual-release', 'deploy-manual']) {
+  for (const name of ['verify', 'package-parity', 'release', 'package-release', 'publish-release', 'manual-release', 'deploy-manual']) {
     const text = JSON.stringify(release.jobs[name]);
     for (const [forecast] of forecastJobs(release)) {
       assert.doesNotMatch(text, new RegExp(`needs\\.${forecast}\\.`), `${name} reads ${forecast}`);
@@ -110,12 +111,12 @@ test('an unversioned verify and an unversioned package build gate the release', 
   assert.equal(build.env?.LIVINGPROOF_PACKAGE_VERSION, undefined);
   assert.deepEqual(asList(writer.needs).sort(), ['package-parity', 'verify']);
   assert.match(writer.if, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
-  assert.equal(writer.with, undefined, 'no deprecated expected-* inputs');
+  assert.deepEqual(writer.with, { 'draft-release': true });
 });
 
 test('the versioned manual is built after the release from its outputs', () => {
   const manual = release.jobs['manual-release'];
-  assert.equal(manual.needs, 'release');
+  assert.deepEqual(asList(manual.needs).sort(), ['publish-release', 'release']);
   for (const term of PUBLISHED_AT_THIS_COMMIT) assert.ok(manual.if.includes(term), term);
   assert.equal(manual.uses, './.github/workflows/verify.yml');
   assert.deepEqual(manual.with, {
@@ -130,7 +131,7 @@ test('the versioned manual is built after the release from its outputs', () => {
 
 test('the deploy uses the manual built after the release', () => {
   const deploy = release.jobs['deploy-manual'];
-  assert.deepEqual(asList(deploy.needs).sort(), ['manual-release', 'release']);
+  assert.deepEqual(asList(deploy.needs).sort(), ['manual-release', 'publish-release', 'release']);
   for (const term of [
     ...PUBLISHED_AT_THIS_COMMIT,
     "needs.manual-release.result == 'success'",
@@ -144,4 +145,38 @@ test('the deploy uses the manual built after the release', () => {
   assert.equal(deploy.with.release_version, '${{ needs.release.outputs.version }}');
   assert.equal(deploy.with.run_id, '${{ github.run_id }}');
   assert.equal(deploy.with.run_attempt, '${{ github.run_attempt }}');
+});
+
+
+test('only the exact protected main draft receives verified Python release assets', () => {
+  const build = release.jobs['package-release'];
+  const upload = release.jobs['publish-release'];
+  assert.deepEqual(asList(build.needs), ['release']);
+  assert.deepEqual(asList(upload.needs).sort(), ['package-release', 'release']);
+  assert.deepEqual(build.permissions, { contents: 'read' });
+  assert.deepEqual(upload.permissions, { contents: 'write' });
+  for (const job of [build, upload]) {
+    for (const term of [
+      "github.event_name == 'push'",
+      "github.ref == 'refs/heads/main'",
+      "github.repository == 'Living-Proof-Labs/robot-capability-specs'",
+      'github.ref_protected',
+      "needs.release.outputs.draft-created == 'true'",
+      'needs.release.outputs.commit == github.sha',
+    ]) assert.ok(job.if.includes(term), term);
+    assert.equal(job['continue-on-error'], undefined);
+  }
+  assert.equal(build.steps[0].with.ref, '${{ needs.release.outputs.git-tag }}');
+  assert.equal(build.steps[0].with['persist-credentials'], false);
+  assert.match(build.steps[1].run, /check-package-release\.py --release-assets/);
+  assert.equal(upload.steps[0].with['artifact-ids'], '${{ needs.package-release.outputs.artifact-id }}');
+  assert.equal(upload.steps[1].env.CHECKSUM_DIGEST, '${{ needs.package-release.outputs.checksum-digest }}');
+  assert.match(upload.steps[1].run, /sha256sum --check --strict SHA256SUMS/);
+  assert.match(upload.steps[2].uses, /\/actions\/publish-draft-release@[0-9a-f]{40}$/);
+  assert.equal(upload.steps[2].with['asset-policy'], 'strict');
+  assert.deepEqual(upload.steps[2].with.assets.trim().split('\n'), [
+    'dist/livingproof_scenario_parameters-*.whl',
+    'dist/livingproof_scenario_parameters-*.tar.gz',
+    'dist/SHA256SUMS',
+  ]);
 });

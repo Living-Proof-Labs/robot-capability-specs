@@ -71,18 +71,100 @@ jobs:
     needs: [verify, package-parity]
     if: >-
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'Living-Proof-Labs/robot-capability-specs' && github.ref_protected &&
       (vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true')
     permissions:
       contents: write
     uses: Living-Proof-Labs/collaboration-guidelines/.github/workflows/semantic-release.yml@v9.14.1
+    with:
+      draft-release: true
+
+  package-release:
+    needs: release
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'Living-Proof-Labs/robot-capability-specs' && github.ref_protected &&
+      needs.release.outputs.draft-created == 'true' &&
+      needs.release.outputs.version != '' &&
+      needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
+      needs.release.outputs.commit == github.sha
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      artifact-id: ${{ steps.retain.outputs.artifact-id }}
+      checksum-digest: ${{ steps.package.outputs.checksum-digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.release.outputs.git-tag }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Build and verify the exact tagged Python distributions
+        id: package
+        env:
+          RELEASE_SOURCE: ${{ needs.release.outputs.commit }}
+          RELEASE_VERSION: ${{ needs.release.outputs.version }}
+          RELEASE_TAG: ${{ needs.release.outputs.git-tag }}
+        run: |
+          python3 tooling/check-package-release.py --release-assets "$GITHUB_SHA" \
+            "$RELEASE_SOURCE" "$RELEASE_VERSION" "$RELEASE_TAG" "$RUNNER_TEMP/specs-dist"
+          digest="$(sha256sum "$RUNNER_TEMP/specs-dist/SHA256SUMS" | cut -d ' ' -f 1)"
+          printf 'checksum-digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+      - name: Retain only the verified Python release files
+        id: retain
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verified-python-dist-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/specs-dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    needs: [release, package-release]
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'Living-Proof-Labs/robot-capability-specs' && github.ref_protected &&
+      needs.release.outputs.draft-created == 'true' &&
+      needs.release.outputs.commit == github.sha
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.package-release.outputs.artifact-id }}
+          path: dist/
+          merge-multiple: true
+      - name: Recheck identified Python distribution bytes
+        working-directory: dist
+        env:
+          CHECKSUM_DIGEST: ${{ needs.package-release.outputs.checksum-digest }}
+        run: |
+          [[ "$CHECKSUM_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  SHA256SUMS\n' "$CHECKSUM_DIGEST" | sha256sum --check --strict
+          sha256sum --check --strict SHA256SUMS
+      - name: Publish verified distributions and verify anonymous downloads
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@03e25e8967c9c9ba482cc2742040348988081bca # v9.14.1
+        with:
+          tag: ${{ needs.release.outputs.git-tag }}
+          asset-policy: strict
+          assets: |
+            dist/livingproof_scenario_parameters-*.whl
+            dist/livingproof_scenario_parameters-*.tar.gz
+            dist/SHA256SUMS
 
   manual-release:
     # The manual for the release's version and commit, built only when this push
-    # published tag v<version> at github.sha.
-    needs: release
+    # published the verified draft and tag v<version> at github.sha.
+    needs: [release, publish-release]
     if: >-
       github.event_name == 'push' &&
-      needs.release.outputs.published == 'true' &&
+      needs.release.outputs.draft-created == 'true' &&
+      needs.publish-release.result == 'success' &&
       needs.release.outputs.version != '' &&
       needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
       needs.release.outputs.commit == github.sha
@@ -97,10 +179,11 @@ jobs:
       run_attempt: ${{ github.run_attempt }}
 
   deploy-manual:
-    needs: [release, manual-release]
+    needs: [release, publish-release, manual-release]
     if: >-
       github.event_name == 'push' &&
-      needs.release.outputs.published == 'true' &&
+      needs.release.outputs.draft-created == 'true' &&
+      needs.publish-release.result == 'success' &&
       needs.release.outputs.version != '' &&
       needs.release.outputs.git-tag == format('v{0}', needs.release.outputs.version) &&
       needs.release.outputs.commit == github.sha &&

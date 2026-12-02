@@ -54,13 +54,13 @@ test('publication waits for local verification and retains main/off-switch restr
   assert.equal(manual.with.delivery, true);
   assert.match(release.if, /github.event_name == 'push'/);
   assert.match(parity.if, /github.event_name == 'push'/);
-  assert.match(deploy.if, /published == 'true'/);
+  assert.match(deploy.if, /needs\.publish-release\.result == 'success'/);
   assert.deepEqual(replay.needs, ['candidate', 'manual']);
   assert.match(replay.if, /github.event_name == 'workflow_dispatch'/);
   assert.equal(replay.with.release_tag, '${{ inputs.release_tag }}');
   assert.equal(parity.needs, undefined);
   assert.deepEqual(release.needs, ['verify', 'package-parity']);
-  assert.equal(release.with, undefined);
+  assert.deepEqual(release.with, { 'draft-release': true });
   const check = parity.steps.find(step => step.name === 'Build the Python package with no version before tagging');
   assert.equal(parity.steps[0].with.ref, '${{ github.sha }}');
   assert.equal(parity.steps[0].with['persist-credentials'], false);
@@ -72,12 +72,14 @@ test('publication waits for local verification and retains main/off-switch restr
   assert.match(workflow.jobs.release.if, /github.ref == 'refs\/heads\/main'/);
   assert.match(workflow.jobs.release.if, /vars.RELEASES_ENABLED == '' \|\| vars.RELEASES_ENABLED == 'true'/);
 });
-test('consumer verification remains read-only and only release requests contents write', () => {
+test('consumer verification and package build are read-only; only release writers request contents write', () => {
   assert.deepEqual(workflow.permissions, { contents: 'read' });
   assert.deepEqual(workflow.jobs.manual.permissions, { contents: 'read' });
   assert.deepEqual(workflow.jobs.candidate.permissions, { contents: 'read' });
   assert.deepEqual(workflow.jobs['package-parity'].permissions, { contents: 'read' });
-  assert.deepEqual(workflow.jobs.release.permissions, { contents: 'write' });
+  assert.deepEqual(workflow.jobs['package-release'].permissions, { contents: 'read' });
+  assert.deepEqual(Object.entries(workflow.jobs).filter(([, job]) => job.permissions?.contents === 'write').map(([id]) => id),
+    ['release', 'publish-release']);
   assert.equal(workflow.jobs.manual.with.source_commit, '${{ needs.candidate.outputs.commit }}');
 });
 
