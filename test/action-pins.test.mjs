@@ -15,7 +15,13 @@ const SHA = /^[0-9a-f]{40}$/;
 const VERSION = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 const USES = /^[ \t]*(?:-[ \t]*)?uses:[ \t]*(\S+)(?:[ \t]+#\s*(\S+))?[ \t]*$/gm;
 const REUSABLE = /^Living-Proof-Labs\/[\w.-]+\/\.github\/workflows\/[\w.-]+\.ya?ml$/;
-const RELEASE_ACTION = "Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release";
+const GUIDELINES_ACTION_PREFIX = "Living-Proof-Labs/collaboration-guidelines/.github/actions/";
+const GUIDELINES_ACTIONS = new Set([
+  "publish-draft-release",
+  "dispatch-pypi",
+  "check-pypi-metadata",
+  "verify-pypi",
+].map((name) => GUIDELINES_ACTION_PREFIX + name));
 const CHECKOUT = "11d5960a326750d5838078e36cf38b85af677262";
 
 function actionUses(text) {
@@ -39,8 +45,12 @@ function problems(text) {
       if (!VERSION.test(use.ref)) found.push(`${use.spec} is not a full release tag`);
       continue;
     }
-    const understood = /^[\w.-]+\/[\w.-]+$/.test(use.action) || use.action === RELEASE_ACTION;
-    if (!understood || !SHA.test(use.ref)) {
+    const understood = /^[\w.-]+\/[\w.-]+$/.test(use.action) || GUIDELINES_ACTIONS.has(use.action);
+    if (!understood) {
+      found.push(`${use.spec} is not an approved nested action path`);
+      continue;
+    }
+    if (!SHA.test(use.ref)) {
       found.push(`${use.spec} is not a full commit SHA`);
     }
     if (!VERSION.test(use.comment)) found.push(`${use.spec} is missing a full version comment`);
@@ -115,9 +125,23 @@ test("a shared workflow stays on a full release tag", () => {
   ]);
 });
 
-test("the shared release composite needs a full SHA even though it has a nested path", () => {
-  const digest = "03e25e8967c9c9ba482cc2742040348988081bca";
-  assert.deepEqual(problems(`      - uses: ${RELEASE_ACTION}@${digest} # v9.14.1\n`), []);
-  assert.deepEqual(problems(`      - uses: ${RELEASE_ACTION}@v9.14.1 # v9.14.1\n`),
-    [`${RELEASE_ACTION}@v9.14.1 is not a full commit SHA`]);
+test("only approved Guidelines composites may use nested action paths, with full SHA and version", () => {
+  const digest = "75fd9fa12193002657426e4dcd61611e1efa41f5";
+  const version = "v9.15.0";
+  for (const name of ["publish-draft-release", "dispatch-pypi", "check-pypi-metadata", "verify-pypi"]) {
+    const action = GUIDELINES_ACTION_PREFIX + name;
+    assert.deepEqual(problems(`      - uses: ${action}@${digest} # ${version}\n`), []);
+    assert.deepEqual(problems(`      - uses: ${action}@${version} # ${version}\n`),
+      [`${action}@${version} is not a full commit SHA`]);
+    assert.deepEqual(problems(`      - uses: ${action}@${digest} # v9\n`),
+      [`${action}@${digest} is missing a full version comment`]);
+  }
+  for (const action of [
+    GUIDELINES_ACTION_PREFIX + "verify-pypi/extra",
+    GUIDELINES_ACTION_PREFIX + "unknown",
+    "another-owner/actions/.github/actions/verify-pypi",
+  ]) {
+    assert.deepEqual(problems(`      - uses: ${action}@${digest} # ${version}\n`),
+      [`${action}@${digest} is not an approved nested action path`]);
+  }
 });
