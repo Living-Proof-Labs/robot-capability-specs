@@ -35,3 +35,21 @@ the shared independent review procedure above.
 Contribute only work you have the right to publish under
 [Apache-2.0](LICENSE). Keep credentials, private datasets, proprietary SDKs and
 robot adapters outside this catalog.
+
+### Scenario Parameters on PyPI
+
+Activation requires separate owner approval. The PyPI Trusted Publisher must
+identify project `livingproof-scenario-parameters`, repository
+`Living-Proof-Labs/robot-capability-specs`, workflow `publish-pypi.yml`, and
+environment `pypi` restricted to protected `main`. Do not merge activation
+before confirming that exact registration. The first eligible version comes
+from a normal protected release after activation; never backfill old tags.
+
+After the GitHub package release succeeds, an isolated job queues the same
+repository's receiver. The receiver waits for that sender job, verifies the
+original package and publication jobs in the exact attempt, and does not
+depend on the separate Pages deployment. It verifies the existing immutable
+wheel, source archive and checksums, and clean-installs both before PyPI sees
+the same tested bytes. There is no separate manual upload or credential. If
+publication fails, inspect the exact public PyPI files before recovery; never
+rebuild or replace release bytes.
