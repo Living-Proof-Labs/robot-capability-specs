@@ -88,6 +88,8 @@ def _install_version(artifact, env):
             "    raise SystemExit('installed Scenario Parameters resolver failed')\n"
             "print(found)\n"
         )
+        # The imported package must be the installed archive, not a copy bundled in the image.
+        _run([str(python), "-I", str(Path(__file__).with_name("installed_archive.py"))], env=env)
         return _run([str(python), "-c", probe], env=env).strip()
 
 
