@@ -46,7 +46,7 @@ jobs:
     # The released shared Living Proof development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:2.5.1-development@sha256:be6209bfe87914d3b5c7a76ddda71e86c2982d9a1713d2e3738f58de591259e9
+      image: ghcr.io/living-proof-labs/livingproof:2.6.0-development@sha256:30b058cc6505e0dc65409cf772208349a9529bfd299488dc510bd8a65c7f576d
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
@@ -104,7 +104,7 @@ jobs:
     # The released shared Living Proof development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:2.5.1-development@sha256:be6209bfe87914d3b5c7a76ddda71e86c2982d9a1713d2e3738f58de591259e9
+      image: ghcr.io/living-proof-labs/livingproof:2.6.0-development@sha256:30b058cc6505e0dc65409cf772208349a9529bfd299488dc510bd8a65c7f576d
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
