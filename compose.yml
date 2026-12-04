@@ -12,6 +12,21 @@ services:
       PR_TITLE: "${PR_TITLE:-chore: branch preview}"
     volumes:
       - ./artifacts:/work/artifacts
+  # The released shared Living Proof development image builds and checks the Python package
+  # (tools/in-image.sh). The Node catalog validation and the manual stay in the "tooling"
+  # image above. Renovate keeps this pin on the latest released image.
+  packaging:
+    image: ghcr.io/living-proof-labs/livingproof:2.5.1-development@sha256:be6209bfe87914d3b5c7a76ddda71e86c2982d9a1713d2e3738f58de591259e9
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    working_dir: /workspace/specs
+    environment:
+      HOME: /tmp/home
+      UV_CACHE_DIR: /tmp/specs-packaging-uv-cache
+      UV_PYTHON_DOWNLOADS: never
+      UV_PROJECT_ENVIRONMENT: /tmp/specs-packaging-venv
+    volumes:
+      - .:/workspace/specs
+    init: true
 secrets:
   ca:
     file: ${HOST_BUILD_CA_FILE:-./tools/empty-ca.pem}

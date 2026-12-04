@@ -111,6 +111,15 @@ jobs:
           path: ${{ runner.temp }}/artifact.tar
           retention-days: 1
           if-no-files-found: error
+      # The released shared Living Proof image (compose.yml) builds the package and installs each
+      # archive in a fresh environment, as the release and receiver do. The Node catalog
+      # validation and the manual above stay in the tooling image.
+      - name: Build the package and install each archive in the shared image
+        if: ${{ !inputs.delivery }}
+        run: |
+          bash tools/in-image.sh python3 tooling/check-package-release.py --development "$SOURCE_SHA"
+          bash tools/in-image.sh uv build --out-dir "$RUNNER_TEMP/specs-candidate" python
+          bash tools/in-image.sh bash tooling/check-pypi-archives.sh "$RUNNER_TEMP/specs-candidate"
       - run: task preview
         if: ${{ !inputs.delivery }}
         env:
