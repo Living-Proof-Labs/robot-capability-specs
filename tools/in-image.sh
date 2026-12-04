@@ -2,10 +2,16 @@
 # SPDX-License-Identifier: Apache-2.0
 # Usage: tools/in-image.sh COMMAND [ARGUMENT...]
 # Run a command in the released shared Living Proof image (compose service "packaging"), as the
-# checkout owner, with the checkout mounted at /workspace/specs and the runner's temporary
-# directory mounted at its own path, so archives staged there can be named by absolute path.
+# checkout owner. One rule for what the command sees: the checkout is mounted at /workspace/specs
+# (the working directory) and also at its own host path, and the runner's temporary directory is
+# mounted at its own host path, so archives in either place can be named by the absolute path the
+# runner uses (for example "$GITHUB_WORKSPACE/pypi-dist" in the PyPI receiver, or a build output
+# under "$RUNNER_TEMP").
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export LOCAL_UID=${LOCAL_UID:-$(id -u)} LOCAL_GID=${LOCAL_GID:-$(id -g)}
+root=$(pwd -P)
 tmp=$(realpath "${RUNNER_TEMP:-${TMPDIR:-/tmp}}")
-exec docker compose run --rm --no-TTY -v "$tmp:$tmp" packaging "$@"
+mounts=(-v "$root:$root")
+[[ "$tmp" == "$root" ]] || mounts+=(-v "$tmp:$tmp")
+exec docker compose run --rm --no-TTY "${mounts[@]}" packaging "$@"
