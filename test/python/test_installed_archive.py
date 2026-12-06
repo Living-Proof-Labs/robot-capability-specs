@@ -6,6 +6,7 @@ Proof packages. A check that only compared versions could pass on such a copy or
 tree, so the check also requires the imported module to live inside the environment that the
 archive was installed into.
 """
+import hashlib
 import importlib.util
 import tempfile
 import unittest
@@ -56,6 +57,19 @@ class InstalledArchiveTest(unittest.TestCase):
         site.mkdir(parents=True)
         (site / PACKAGE).symlink_to(outside)
         self.refused(site / PACKAGE / "__init__.py", self.root / "env")
+
+    def test_checks_installed_scenario_bytes_and_refuses_mismatches(self):
+        catalog = self.root / "scenarios"
+        path = catalog / "walk-hallway" / "description.json"
+        path.parent.mkdir(parents=True)
+        expected = {"walk-hallway/description.json": hashlib.sha256(b"{}").hexdigest()}
+        with self.assertRaisesRegex(SystemExit, "missing=.*walk-hallway/description.json"):
+            self.checker.require_catalog(catalog, expected)
+        path.write_bytes(b"{}")
+        self.checker.require_catalog(catalog, expected)
+        path.write_bytes(b'{"changed":true}')
+        with self.assertRaisesRegex(SystemExit, "changed=.*walk-hallway/description.json"):
+            self.checker.require_catalog(catalog, expected)
 
 
 if __name__ == "__main__":

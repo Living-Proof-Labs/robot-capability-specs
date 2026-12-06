@@ -9,6 +9,7 @@ reads that future version from LIVINGPROOF_PACKAGE_VERSION (the shared
 resolver's PEP 440 version) or from an exact ``vX.Y.Z`` tag already on HEAD.
 """
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -70,7 +71,7 @@ def _sdist_version(path):
         return _metadata_version(archive.extractfile(member).read().decode())
 
 
-def _install_version(artifact, env):
+def _install_version(artifact, env, catalog):
     with tempfile.TemporaryDirectory(prefix="package-install-") as temporary:
         venv = Path(temporary) / "venv"
         _run([sys.executable, "-m", "venv", str(venv)])
@@ -89,7 +90,10 @@ def _install_version(artifact, env):
             "print(found)\n"
         )
         # The imported package must be the installed archive, not a copy bundled in the image.
-        _run([str(python), "-I", str(Path(__file__).with_name("installed_archive.py"))], env=env)
+        _run([
+            str(python), "-I", str(Path(__file__).with_name("installed_archive.py")),
+            json.dumps(catalog),
+        ], cwd=temporary, env=env)
         return _run([str(python), "-c", probe], env=env).strip()
 
 
@@ -115,13 +119,18 @@ def built_versions(root, env, *, output=None, expected_version=None):
         if len(wheels) != 1 or len(sdists) != 1:
             raise ValueError(f"Expected one wheel and one sdist, found {wheels} and {sdists}")
         wheel, sdist = wheels[0], sdists[0]
+        scenarios = clone / "specs" / "scenarios"
+        catalog = {
+            path.relative_to(scenarios).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in scenarios.rglob("*.json")
+        }
         installed_env = _build_env(env)
         installed_env.pop("LIVINGPROOF_PACKAGE_VERSION", None)
         versions = {
             "wheel": _wheel_version(wheel),
             "sdist": _sdist_version(sdist),
-            "installed": _install_version(wheel, installed_env),
-            "sdist_installed": _install_version(sdist, installed_env),
+            "installed": _install_version(wheel, installed_env, catalog),
+            "sdist_installed": _install_version(sdist, installed_env, catalog),
         }
         if output is not None:
             if set(versions.values()) != {expected_version}:

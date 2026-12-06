@@ -13,3 +13,15 @@ the wheel or source archive from a verified
 [robot capability specifications release](https://github.com/Living-Proof-Labs/robot-capability-specs/releases).
 The Python code is available under Apache-2.0; a copy of the license is included
 in both distributions.
+
+The canonical scenario JSON files and schemas travel with the package. Read
+them from an installed wheel without a repository checkout:
+
+```python
+from importlib.resources import files
+
+scenario = files("livingproof_scenario_parameters").joinpath(
+    "scenarios", "walk-hallway", "description.json"
+)
+description_bytes = scenario.read_bytes()
+```
