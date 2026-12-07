@@ -129,8 +129,7 @@ test("a shared workflow stays on a full release tag", () => {
 test("only approved Guidelines composites may use nested action paths, with full SHA and version", () => {
   const digest = "75fd9fa12193002657426e4dcd61611e1efa41f5";
   const version = "v9.15.0";
-  for (const name of ["publish-draft-release", "dispatch-pypi", "check-pypi-metadata", "verify-pypi"]) {
-    const action = GUIDELINES_ACTION_PREFIX + name;
+  for (const action of GUIDELINES_ACTIONS) {
     assert.deepEqual(problems(`      - uses: ${action}@${digest} # ${version}\n`), []);
     assert.deepEqual(problems(`      - uses: ${action}@${version} # ${version}\n`),
       [`${action}@${version} is not a full commit SHA`]);
