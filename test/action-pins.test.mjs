@@ -16,12 +16,13 @@ const VERSION = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 const USES = /^[ \t]*(?:-[ \t]*)?uses:[ \t]*(\S+)(?:[ \t]+#\s*(\S+))?[ \t]*$/gm;
 const REUSABLE = /^Living-Proof-Labs\/[\w.-]+\/\.github\/workflows\/[\w.-]+\.ya?ml$/;
 const GUIDELINES_ACTION_PREFIX = "Living-Proof-Labs/collaboration-guidelines/.github/actions/";
+const PYPI_ACTION_PREFIX = "Living-Proof-Labs/pypi-action/.github/actions/";
 const GUIDELINES_ACTIONS = new Set([
-  "publish-draft-release",
-  "dispatch-pypi",
-  "check-pypi-metadata",
-  "verify-pypi",
-].map((name) => GUIDELINES_ACTION_PREFIX + name));
+  GUIDELINES_ACTION_PREFIX + "publish-draft-release",
+  ...["dispatch-pypi", "check-pypi-metadata", "verify-pypi", "split-pypi-proof"].map(
+    (name) => PYPI_ACTION_PREFIX + name,
+  ),
+]);
 const CHECKOUT = "11d5960a326750d5838078e36cf38b85af677262";
 
 function actionUses(text) {
