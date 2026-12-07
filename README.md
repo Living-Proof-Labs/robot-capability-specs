@@ -17,28 +17,11 @@ and conformance evidence independently of geometry and consumers. The
 with named places and a MuJoCo/Gazebo matrix. This catalog contains their specifications
 and parser checks, not world assets or engine execution.
 
-To execute the thin reference demo, follow capability-verifier's own
-[Quickstart](https://github.com/Living-Proof-Labs/capability-verifier#quickstart).
-With Git, Docker Compose v2 and Task 3.54.0 installed, and Docker running, resolve
-the verifier's latest release tag, then clone that tag:
-
-```sh
-tag=$(git ls-remote --tags --refs --sort=-v:refname \
-  https://github.com/Living-Proof-Labs/capability-verifier.git 'v*' \
-  | awk 'NR==1 { sub(/^.*\//, "", $2); print $2 }')
-git clone --branch "$tag" https://github.com/Living-Proof-Labs/capability-verifier.git
-cd capability-verifier
-task demo
-```
-
-capability-verifier publishes a release only after its own CI run passes `task demo`
-at that commit, so this path is one its CI has run. The verifier pins the catalog release
-it consumes in its `specs.lock.json`, with commit and content-hash verification; it does
-not automatically consume newer catalog releases. Its
-[latest release](https://github.com/Living-Proof-Labs/capability-verifier/releases/latest)
-attaches that run's verified reports.
-Passing expectation tests include correctly detected FAIL and INSUFFICIENT_EVIDENCE
-fixture grades; they are not robot safety certification. The catalog's capability checks cover
+Trials against these specs run in the Living Proof image as `livingproof verifier run`,
+from [livingproof-verifier](https://github.com/Living-Proof-Labs/livingproof-verifier#usage).
+A run needs a verification config that names the trial's evidence manifest and its
+evaluators, which this catalog does not ship, so there is no single demo command here;
+follow livingproof-verifier's Usage instead. The catalog's capability checks cover
 document formatting and Gherkin parsing, not runtime robot behavior.
 
 Read the [authoring guide](docs/authoring.md) and [manual preview instructions](docs/verification.md).
@@ -133,7 +116,7 @@ documentation are [Apache-2.0](LICENSE). Dependency texts retain their own terms
 See the [four released execution examples](specs/matrix/README.md) for the
 500 ms and 250 ms contracts crossed with two released fixture executors. Execution
 incompatibility is distinct from a capability failure or insufficient evidence.
-The Gherkin here is parser-tested; runtime tests belong in capability-verifier.
+The Gherkin here is parser-tested; runtime trials belong in livingproof-verifier.
 
 The tooling now runs in Docker: use `task verify` and `task preview` on the host,
 or `task -t Taskfile.runtime.yml verify` inside the prepared image. Host Node/npm
