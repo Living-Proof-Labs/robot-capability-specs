@@ -16,12 +16,13 @@ const VERSION = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 const USES = /^[ \t]*(?:-[ \t]*)?uses:[ \t]*(\S+)(?:[ \t]+#\s*(\S+))?[ \t]*$/gm;
 const REUSABLE = /^Living-Proof-Labs\/[\w.-]+\/\.github\/workflows\/[\w.-]+\.ya?ml$/;
 const GUIDELINES_ACTION_PREFIX = "Living-Proof-Labs/collaboration-guidelines/.github/actions/";
+const PYPI_ACTION_PREFIX = "Living-Proof-Labs/pypi-action/.github/actions/";
 const GUIDELINES_ACTIONS = new Set([
-  "publish-draft-release",
-  "dispatch-pypi",
-  "check-pypi-metadata",
-  "verify-pypi",
-].map((name) => GUIDELINES_ACTION_PREFIX + name));
+  GUIDELINES_ACTION_PREFIX + "publish-draft-release",
+  ...["dispatch-pypi", "check-pypi-metadata", "verify-pypi", "split-pypi-proof"].map(
+    (name) => PYPI_ACTION_PREFIX + name,
+  ),
+]);
 const CHECKOUT = "11d5960a326750d5838078e36cf38b85af677262";
 
 function actionUses(text) {
@@ -128,8 +129,7 @@ test("a shared workflow stays on a full release tag", () => {
 test("only approved Guidelines composites may use nested action paths, with full SHA and version", () => {
   const digest = "75fd9fa12193002657426e4dcd61611e1efa41f5";
   const version = "v9.15.0";
-  for (const name of ["publish-draft-release", "dispatch-pypi", "check-pypi-metadata", "verify-pypi"]) {
-    const action = GUIDELINES_ACTION_PREFIX + name;
+  for (const action of GUIDELINES_ACTIONS) {
     assert.deepEqual(problems(`      - uses: ${action}@${digest} # ${version}\n`), []);
     assert.deepEqual(problems(`      - uses: ${action}@${version} # ${version}\n`),
       [`${action}@${version} is not a full commit SHA`]);
