@@ -13,6 +13,7 @@ def test_rejects_brand_checksum_mismatch(monkeypatch, tmp_path):
     manual = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(manual)
     monkeypatch.setattr(manual, 'SOURCE', tmp_path)
+    monkeypatch.setattr(manual, 'OUT', tmp_path / 'out')
     monkeypatch.setattr(manual, 'urlopen', lambda *args, **kwargs: BytesIO(b'tampered CSS'))
     with pytest.raises(ValueError, match='Docs brand checksum mismatch'):
         manual.stage_brand()

@@ -224,7 +224,6 @@ AUTHORED_COMMIT_LINKS = {
     'docs/verification.html': [
         ('collaboration-guidelines', 'dd4b0391a9a66fa7944f6655aac57c67d3f8c002'),
         ('collaboration-guidelines', '52a2f274576dab20e96ee1152b6c8d187cfbf377'),
-        ('collaboration-guidelines', 'c5fa9d9794d0ebd289f51b247fe7872de0db9c27'),
         ('robot-capability-specs', '814764b1bbf8f17a33b248e56fef8381bbd05648'),
     ],
     'github/PAGES.html': [('robot-capability-specs', '323ebcec62b68633987a2c44f87230639a4cb3c8')],
@@ -303,9 +302,11 @@ def test_keyboard_task_navigation_and_deep_reload(browser, server, javascript):
 
 
 def test_shared_brand_provenance_and_render(output):
-    lock = json.loads((ROOT / 'docs-brand.lock.json').read_text())
-    assert json.loads((output / 'html/build.json').read_text())['docs_brand'] == lock
-    assert hashlib.sha256((output / 'html/assets/brand.css').read_bytes()).hexdigest() == lock['sha256']
+    expected_sha = 'd62706445615a9de9dfa743872010b6d1d55e7d05b64764dd7f02a068dff4c54'
+    brand = json.loads((output / 'html/build.json').read_text())['docs_brand']
+    assert brand['repository'] == 'Living-Proof-Labs/living-proof-labs.github.io'
+    assert brand['sha256'] == expected_sha
+    assert hashlib.sha256((output / 'html/assets/brand.css').read_bytes()).hexdigest() == expected_sha
     for path in (output / 'html').rglob('*.html'):
         html = path.read_text()
         assert any(link.endswith('assets/brand.css') for link in Document(html).links), path

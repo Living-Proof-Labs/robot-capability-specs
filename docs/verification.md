@@ -115,11 +115,11 @@ and executable dependencies remain pinned to explicit releases.
 ## Shared documentation brand
 
 Issue [#44](https://github.com/Living-Proof-Labs/robot-capability-specs/issues/44)
-adopts the released guidelines and docs brand at v7.10.9
-([resolved commit](https://github.com/Living-Proof-Labs/collaboration-guidelines/commit/c5fa9d9794d0ebd289f51b247fe7872de0db9c27)). The root
-`docs-brand.lock.json` records the tag, resolved commit, source path and SHA-256.
-The build downloads that immutable source, rejects checksum mismatches, and
-stages it as `assets/brand.css`; no editable stylesheet copy is maintained here.
+adopted the shared documentation theme, now staged from the pinned
+`Living-Proof-Labs/living-proof-labs.github.io` theme action in the
+[verify workflow](https://github.com/Living-Proof-Labs/robot-capability-specs/blob/main/.github/workflows/verify.yml)
+as `assets/brand.css` with SHA-256 verification; no editable stylesheet copy is
+maintained here.
 Rendered-page and browser checks guard shared colours and fonts, including
 light/dark modes. The shared stylesheet loads fonts from Google Fonts; fallback
 fonts remain available when that service is unavailable.
