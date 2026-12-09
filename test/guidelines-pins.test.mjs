@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// collaboration-guidelines bumps move every consumer pin together and keep the release interface.
-// Proposed by Vera in the capability-verifier#72 review (guidelines bump checklist items 2, 3 and 6).
-// Offline: the shared release interface is recorded here and checked against the workflow call
-// when this repo has one. LIVINGPROOF_NETWORK=1 also compares them with the pinned tag.
+// Guidelines policy and Release Action have separate versions.
+// Offline: check both callers against the recorded interface. LIVINGPROOF_NETWORK=1
+// also compares that interface with the pinned Release Action tag.
 
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -10,12 +9,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-const REPO = "Living-Proof-Labs/collaboration-guidelines";
+const REPO = "Living-Proof-Labs/release-action";
 const TAG = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 function usesRe() {
-  return /^\s+uses:\s*Living-Proof-Labs\/collaboration-guidelines\/\.github\/workflows\/([\w.-]+\.ya?ml)@(\S+)\s*$/gm;
+  return /^\s+uses:\s*Living-Proof-Labs\/release-action\/\.github\/workflows\/([\w.-]+\.ya?ml)@(\S+)\s*$/gm;
 }
-const PRESET = /^github>Living-Proof-Labs\/collaboration-guidelines:renovate-preset#(.+)$/;
+const PRESET = /^github>Living-Proof-Labs\/collaboration-guidelines:renovate-(?:preset|batching\/(?:roots|consumers|leaves))#(.+)$/;
 const INTERFACES = {
   'semantic-release.yml': {
     contents: 'write',
@@ -41,25 +40,14 @@ function root() {
 
 const ROOT = root();
 
-function workflowPath() {
-  for (const name of [".github/workflows/verify.yml", ".github/workflows/release.yml"]) {
-    const path = join(ROOT, name);
-    if (existsSync(path) && usesRe().test(readFileSync(path, "utf8"))) return path;
-  }
-  return null;
-}
+const WORKFLOWS = [".github/workflows/verify.yml", ".github/workflows/release.yml"];
 
-function guidelineCalls(text = null) {
-  const path = workflowPath();
-  if (text == null) {
-    if (path == null) return {};
-    text = readFileSync(path, "utf8");
-  }
+function releaseCalls(text) {
   const calls = {};
   for (const match of text.matchAll(usesRe())) {
     const before = text.slice(0, match.index);
     const headers = [...before.matchAll(/^  ([A-Za-z0-9_-]+):\s*$/gm)].map((m) => m[1]);
-    assert.ok(headers.length, "expected a job name above the guidelines workflow call");
+    assert.ok(headers.length, "expected a job name above the release workflow call");
     calls[headers.at(-1)] = { file: match[1], ref: match[2] };
   }
   return calls;
@@ -68,14 +56,6 @@ function guidelineCalls(text = null) {
 function presetRefs(config = null) {
   config = config ?? JSON.parse(readFileSync(join(ROOT, "renovate.json"), "utf8"));
   return (config.extends ?? []).map((item) => item.match(PRESET)?.[1]).filter(Boolean);
-}
-
-function pinnedVersions(text = null, config = null) {
-  const refs = new Set(presetRefs(config));
-  if (text != null || workflowPath() != null) {
-    for (const call of Object.values(guidelineCalls(text))) refs.add(call.ref);
-  }
-  return refs;
 }
 
 function jobBlock(text, job) {
@@ -107,69 +87,52 @@ function workflowCallKeys(shared, section) {
   return new Set([...found[1].matchAll(/^      ([A-Za-z0-9_-]+):/gm)].map((m) => m[1]));
 }
 
-const hasCall = workflowPath() != null;
-const skipCall = hasCall ? false : "this repository has no guidelines workflow call";
-const skipNetwork = process.env.LIVINGPROOF_NETWORK
-  ? skipCall
-  : "set LIVINGPROOF_NETWORK=1";
+const readWorkflow = (name) => readFileSync(join(ROOT, name), "utf8");
+const allCalls = () => WORKFLOWS.flatMap((name) => Object.values(releaseCalls(readWorkflow(name))));
+const skipNetwork = process.env.LIVINGPROOF_NETWORK ? false : "set LIVINGPROOF_NETWORK=1";
 
-test("every guidelines pin is a full release tag", () => {
-  const refs = pinnedVersions();
-  assert.ok(refs.size, "expected a Renovate preset pin and/or a release workflow call");
-  for (const ref of refs) {
-    assert.match(ref, TAG, `${ref} is not a full vX.Y.Z release tag`);
-  }
+test("Guidelines preset and Release Action pins independently use full release tags", () => {
+  const presets = presetRefs();
+  assert.equal(presets.length, 1, "expected one Guidelines Renovate preset");
+  assert.match(presets[0], TAG);
+  const calls = allCalls();
+  assert.equal(calls.length, 3, "expected one stable and two candidate calls");
+  for (const { ref } of calls) assert.match(ref, TAG);
+  assert.equal(new Set(calls.map(({ ref }) => ref)).size, 1, "release and candidate share one Release Action tag");
 });
 
-test("workflow call and renovate preset name one guidelines release", () => {
-  // A partial bump (one pin moved, the other left behind) fails here.
-  // Repos that only pin the preset still need exactly one release tag.
-  const refs = pinnedVersions();
-  assert.equal(refs.size, 1, [...refs].sort().join(", "));
-});
-
-test("mismatched pins are reported", { skip: skipCall }, () => {
-  const text = readFileSync(workflowPath(), "utf8");
-  const mutated = text.replace(usesRe(), (whole, file, ref) => whole.replace(ref, "v2.2.0"));
-  const preset = { extends: [`github>${REPO}:renovate-preset#v9.2.0`] };
-  assert.equal(pinnedVersions(mutated, preset).size, 2);
-});
-
-test("release calls use only their shared interfaces", { skip: skipCall }, () => {
-  const text = readFileSync(workflowPath(), "utf8");
-  const calls = guidelineCalls(text);
-  assert.ok(Object.keys(calls).length, "expected a job that uses the shared semantic-release workflow");
+function assertReleaseInterfaces(text, count) {
+  const calls = releaseCalls(text);
+  assert.equal(Object.keys(calls).length, count, "unexpected number of Release Action calls");
   for (const [name, match] of Object.entries(calls)) {
     const api = INTERFACES[match.file];
     assert.ok(api, `unknown shared workflow ${match.file}`);
     const block = jobBlock(text, name);
-    const withKeys = new Set(Object.keys(mapping(block, "with")));
-    for (const key of withKeys) assert.ok(api.inputs.has(key), key);
+    for (const key of Object.keys(mapping(block, "with"))) assert.ok(api.inputs.has(key), key);
     assert.equal(mapping(block, "permissions").contents, api.contents);
-    const used = new Set(
-      [...text.matchAll(new RegExp(`needs\\.${name}\\.outputs\\.([\\w-]+)`, "g"))].map((m) => m[1]),
-    );
-    for (const key of used) {
+    const outputPattern = new RegExp(`needs\\.${name}\\.outputs\\.([\\w-]+)`, "g");
+    for (const [, key] of text.matchAll(outputPattern)) {
       assert.ok(api.outputs.has(key), `unexpected output ${key}`);
     }
   }
+}
+
+test("both workflows use only the Release Action interfaces", () => {
+  for (const [name, count] of [[WORKFLOWS[0], 1], [WORKFLOWS[1], 2]]) {
+    assertReleaseInterfaces(readWorkflow(name), count);
+  }
 });
 
-test("an unknown release output is reported", { skip: skipCall }, () => {
-  const text = readFileSync(workflowPath(), "utf8");
-  const mutated = text.includes("needs.release.outputs")
-    ? `${text}\n# needs.release.outputs.tag\n`
-    : text.replace("permissions:", "needs.release.outputs.tag: placeholder\n  permissions:");
-  const found = new Set([...mutated.matchAll(/needs\.release\.outputs\.([\w-]+)/g)].map((m) => m[1]));
-  assert.ok(found.has("tag"));
-  assert.ok(found.has("tag") && !INTERFACES["semantic-release.yml"].outputs.has("tag"));
+test("rejects an unknown stable release output", () => {
+  const mutated = `${readWorkflow(WORKFLOWS[1])}\n# needs.release.outputs.tag\n`;
+  assert.throws(() => assertReleaseInterfaces(mutated, 2), /unexpected output tag/);
 });
 
 test("recorded interface matches the pinned shared workflow", { skip: skipNetwork }, async () => {
-  const refs = new Set(Object.values(guidelineCalls()).map((call) => call.ref));
+  const refs = new Set(allCalls().map((call) => call.ref));
   assert.equal(refs.size, 1);
   const [ref] = refs;
-  for (const file of new Set(Object.values(guidelineCalls()).map((call) => call.file))) {
+  for (const file of new Set(allCalls().map((call) => call.file))) {
     const url = `https://raw.githubusercontent.com/${REPO}/${ref}/.github/workflows/${file}`;
     const response = await fetch(url);
     assert.ok(response.ok, `${url} -> ${response.status}`);

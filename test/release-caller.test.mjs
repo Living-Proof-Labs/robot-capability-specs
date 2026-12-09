@@ -8,7 +8,7 @@ const workflow = YAML.parse(await readFile(new URL('../.github/workflows/release
 
 const sharedReleaseCaller = {
   owner: 'Living-Proof-Labs',
-  repo: 'collaboration-guidelines',
+  repo: 'release-action',
   path: '.github/workflows/semantic-release.yml',
 };
 const fullSemverTag = /^v\d+\.\d+\.\d+$/;
