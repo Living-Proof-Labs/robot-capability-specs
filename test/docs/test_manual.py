@@ -224,7 +224,6 @@ AUTHORED_COMMIT_LINKS = {
     'docs/verification.html': [
         ('collaboration-guidelines', 'dd4b0391a9a66fa7944f6655aac57c67d3f8c002'),
         ('collaboration-guidelines', '52a2f274576dab20e96ee1152b6c8d187cfbf377'),
-        ('collaboration-guidelines', 'c5fa9d9794d0ebd289f51b247fe7872de0db9c27'),
         ('robot-capability-specs', '814764b1bbf8f17a33b248e56fef8381bbd05648'),
     ],
     'github/PAGES.html': [('robot-capability-specs', '323ebcec62b68633987a2c44f87230639a4cb3c8')],
