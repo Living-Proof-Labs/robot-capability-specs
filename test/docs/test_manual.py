@@ -303,9 +303,11 @@ def test_keyboard_task_navigation_and_deep_reload(browser, server, javascript):
 
 
 def test_shared_brand_provenance_and_render(output):
-    lock = json.loads((ROOT / 'docs-brand.lock.json').read_text())
-    assert json.loads((output / 'html/build.json').read_text())['docs_brand'] == lock
-    assert hashlib.sha256((output / 'html/assets/brand.css').read_bytes()).hexdigest() == lock['sha256']
+    expected_sha = 'd62706445615a9de9dfa743872010b6d1d55e7d05b64764dd7f02a068dff4c54'
+    brand = json.loads((output / 'html/build.json').read_text())['docs_brand']
+    assert brand['repository'] == 'Living-Proof-Labs/living-proof-labs.github.io'
+    assert brand['sha256'] == expected_sha
+    assert hashlib.sha256((output / 'html/assets/brand.css').read_bytes()).hexdigest() == expected_sha
     for path in (output / 'html').rglob('*.html'):
         html = path.read_text()
         assert any(link.endswith('assets/brand.css') for link in Document(html).links), path

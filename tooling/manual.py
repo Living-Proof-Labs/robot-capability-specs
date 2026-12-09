@@ -42,18 +42,33 @@ def render_tasks(records):
             text += f"### {task['name']}\n\n```text\n{task['summary']}```\n\n"
     return text
 
+BRAND_METADATA = {
+    'repository': 'Living-Proof-Labs/living-proof-labs.github.io',
+    'version': 'v1.1.0',
+    'commit': '67d26fa686d69dc5b726962b364dcdfc776836ed',
+    'path': 'assets/brand.css',
+    'sha256': 'd62706445615a9de9dfa743872010b6d1d55e7d05b64764dd7f02a068dff4c54',
+}
+
+
 def stage_brand():
-    lock = json.loads((ROOT / 'docs-brand.lock.json').read_text())
-    url = f"https://raw.githubusercontent.com/{lock['repository']}/{lock['commit']}/{lock['path']}"
-    with urlopen(url, timeout=30) as response:
-        content = response.read()
+    staged = OUT / 'brand.css'
+    if staged.exists():
+        content = staged.read_bytes()
+    else:
+        url = (
+            f"https://raw.githubusercontent.com/{BRAND_METADATA['repository']}"
+            f"/{BRAND_METADATA['commit']}/{BRAND_METADATA['path']}"
+        )
+        with urlopen(url, timeout=30) as response:
+            content = response.read()
     actual = hashlib.sha256(content).hexdigest()
-    if actual != lock['sha256']:
-        raise ValueError(f"Docs brand checksum mismatch: expected {lock['sha256']}, got {actual}")
+    if actual != BRAND_METADATA['sha256']:
+        raise ValueError(f"Docs brand checksum mismatch: expected {BRAND_METADATA['sha256']}, got {actual}")
     target = SOURCE / 'assets/brand.css'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(content)
-    return lock
+    return dict(BRAND_METADATA)
 
 
 def build():

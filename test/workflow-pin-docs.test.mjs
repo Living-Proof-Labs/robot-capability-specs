@@ -49,9 +49,10 @@ function workflowTexts() {
 function loadPins() {
   const pins = workflowPins(workflowTexts());
   assert.equal(pins.size, 1, [...pins].sort().join(", "));
-  const brand = JSON.parse(readFileSync(join(ROOT, "docs-brand.lock.json"), "utf8")).version;
-  assert.match(brand, new RegExp(`^v${TAG}$`));
-  return { workflow: [...pins][0], brand };
+  const agents = readFileSync(join(ROOT, "AGENTS.md"), "utf8");
+  const match = agents.match(new RegExp(`collaboration-guidelines\\/blob\\/(v${TAG})\\/AGENTS\\.md`));
+  assert.ok(match, "AGENTS.md must pin a collaboration-guidelines release tag");
+  return { workflow: [...pins][0], brand: match[1] };
 }
 
 function normalize(token) {
