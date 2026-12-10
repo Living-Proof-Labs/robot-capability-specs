@@ -105,9 +105,10 @@ def test_navigation(browser, server, output, width):
     page = context.new_page()
     failures = []
     page.on('pageerror', lambda error: failures.append(str(error)))
-    page.on('response', lambda r: failures.append(r.url) if r.status >= 400 else None)
-    page.on('requestfailed', lambda r: failures.append(r.url))
-    page.goto(server + '/')
+    page.on('response', lambda r: failures.append(f'HTTP {r.status}: {r.url}') if r.status >= 400 else None)
+    page.on('requestfailed', lambda r: failures.append(f'{r.failure}: {r.url} on {page.url}'))
+    # Let each document finish its worker and asset requests before navigating away.
+    page.goto(server + '/', wait_until='networkidle')
     if width == 390:
         page.locator('label.md-header__button[for="__drawer"]:visible').first.click()
     page.locator('label.md-nav__link').filter(has_text='Reference').first.click()
@@ -115,22 +116,23 @@ def test_navigation(browser, server, output, width):
     page.get_by_role('link', name='Revision 1', exact=True).first.click()
     article = page.locator('article')
     expect(article).to_contain_text('Reference contracts, revision 1.0.0')
-    page.goto(server + '/specs/v1/index.html#pause-100')
+    page.wait_for_load_state('networkidle')
+    page.goto(server + '/specs/v1/index.html#pause-100', wait_until='networkidle')
     expect(page.locator('#pause-100')).to_be_visible()
-    page.goto(server + '/specs/v2/index.html')
+    page.goto(server + '/specs/v2/index.html', wait_until='networkidle')
     expect(article).to_contain_text('250 milliseconds')
-    page.goto(server + '/specs/matrix/reference.feature.html')
+    page.goto(server + '/specs/matrix/reference.feature.html', wait_until='networkidle')
     expect(article).to_contain_text('INCOMPATIBLE')
     response = context.request.get(server + '/specs/matrix/reference.feature')
     assert response.status == 200
     assert response.text() == (ROOT / 'specs/matrix/reference.feature').read_text()
-    page.goto(server + '/version.html')
+    page.goto(server + '/version.html', wait_until='networkidle')
     identity = json.loads((output / 'html/build.json').read_text())
     label = 'Development documentation' if identity['version'] == 'development' else identity['version']
     expect(article).to_contain_text(label)
     (output / 'screenshots').mkdir(exist_ok=True)
     page.screenshot(path=str(output / f'screenshots/navigation-{width}.png'))
-    assert not failures, failures
+    assert not failures, '\n'.join(failures)
     context.close()
 
 
