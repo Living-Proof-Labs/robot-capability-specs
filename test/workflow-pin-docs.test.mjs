@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shared-workflow versions drift when prose copies them: Renovate edits the
 // workflow callers and leaves the sentence behind. These docs name no workflow
-// version; they point at the callers. A guidelines or brand version must match
-// the held pin in docs-brand.lock.json.
+// version; they point at the callers. Guidelines prose must match the
+// independent Guidelines pin in AGENTS.md, not the Release Action tag.
 // History under docs/adr/ and the root CHANGELOG.md is exempt by path.
 // A version is tied to a trigger in the same sentence, including a wrapped
 // line. The next sentence is a different claim. `task test` loads this file
@@ -17,12 +17,11 @@ import { test } from "node:test";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TAG = "(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)";
 const VERSION = new RegExp(`(?<![A-Za-z0-9])\`?v?${TAG}\`?(?![A-Za-z0-9])`, "g");
-const USES = new RegExp(
-  `uses:\\s*Living-Proof-Labs\\/collaboration-guidelines\\/\\.github\\/workflows\\/[\\w.-]+\\.ya?ml@(v${TAG})`,
-  "g",
-);
+const FULL_TAG = new RegExp("^v" + TAG + "$");
+const USES = /^\s*uses:[ \t]*Living-Proof-Labs\/release-action\/\.github\/workflows\/semantic-release(?:-candidate)?\.yml@(\S+)[ \t]*(?:#.*)?$/gm;
 const ANCHORS = [
   [/semantic-release[\w.-]*\.ya?ml@/gi, "workflow"],
+  [/\brelease[ -]action\b/gi, "workflow"],
   [/collaboration-guidelines/gi, "guidelines"],
   [/(?<!collaboration-)\bguidelines\b/gi, "guidelines"],
   [/\bbrand\b/gi, "guidelines"],
@@ -33,7 +32,10 @@ const ANCHORS = [
 function workflowPins(texts) {
   const pins = new Set();
   for (const text of texts) {
-    for (const match of text.matchAll(USES)) pins.add(match[1]);
+    for (const [, ref] of text.matchAll(USES)) {
+      assert.match(ref, FULL_TAG, `Release Action workflow ref must be a full release tag: ${ref}`);
+      pins.add(ref);
+    }
   }
   return pins;
 }
@@ -48,11 +50,11 @@ function workflowTexts() {
 
 function loadPins() {
   const pins = workflowPins(workflowTexts());
-  assert.equal(pins.size, 1, [...pins].sort().join(", "));
+  assert.equal(pins.size, 1, `expected one Release Action tag, got: ${[...pins].sort().join(", ")}`);
   const agents = readFileSync(join(ROOT, "AGENTS.md"), "utf8");
   const match = agents.match(new RegExp(`collaboration-guidelines\\/blob\\/(v${TAG})\\/AGENTS\\.md`));
   assert.ok(match, "AGENTS.md must pin a collaboration-guidelines release tag");
-  return { workflow: [...pins][0], brand: match[1] };
+  return { workflow: [...pins][0], guidelines: match[1] };
 }
 
 function normalize(token) {
@@ -147,9 +149,9 @@ function problems(relativePath, text, pins) {
       reported.push(
         `${relativePath}: shared workflow version ${mention.version} is hardcoded; the callers pin ${pins.workflow}`,
       );
-    } else if (mention.version !== pins.brand) {
+    } else if (mention.version !== pins.guidelines) {
       reported.push(
-        `${relativePath}: guidelines version ${mention.version} is not the held pin ${pins.brand}`,
+        `${relativePath}: guidelines version ${mention.version} is not the held pin ${pins.guidelines}`,
       );
     }
   }
@@ -185,6 +187,21 @@ test("docs do not state a shared-workflow or guidelines version other than the h
 
 test("the release workflow vX is reported", () => {
   assertStale("the release workflow v9.9.4 is pinned");
+});
+
+test("a full Release Action reference must be a stable vX.Y.Z tag", () => {
+  const call = "    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@";
+  assert.deepEqual([...workflowPins([call + "v1.2.3"])], ["v1.2.3"]);
+  for (const ref of ["main", "v1.2", "v1.2.3-rc.1", "v1.2.3+build.1"]) {
+    assert.throws(() => workflowPins([call + ref]), /must be a full release tag/);
+  }
+});
+
+test("Release Action prose cannot borrow the held Guidelines tag", () => {
+  const pins = loadPins();
+  assert.deepEqual(problems("README.md", "Keep collaboration-guidelines " + pins.guidelines, pins), []);
+  assert.match(problems("README.md", "Keep Release Action " + pins.guidelines, pins)[0],
+    /shared workflow version .* is hardcoded/);
 });
 
 test("a semantic-release.yml ref is reported", () => {
