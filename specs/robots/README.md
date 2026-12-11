@@ -56,13 +56,16 @@ sha256, so the hashes prove exactly what ran.
 
 ## Run manifest
 
-The runner writes the manifest before the first trial and keeps it with the
-evidence. Every input is pinned: specification tag and commit, scenario, world
-and its sha256, simulator and adapter commit, robot repository commit and profile
-sha256, the selected configuration profile, and resolved parameters. The manifest
-fixes that setup for every trial in the run, including the nominal start pose.
-Two runs are a comparison when their manifests differ only in one declared
-intentional change. A comparison is never graded.
+The runner fixes the manifest's setup before the trial starts. Every input is
+pinned: specification tag and commit, scenario, world and its sha256, simulator
+and adapter commit, robot repository commit and profile sha256, the selected
+configuration profile, and resolved parameters, including the nominal start
+pose. When the trial completes, the runner adds the `trial` record: its name,
+its path `trials/<name>/trial.json`, the sha256 of that file and the outcome.
+Those exist only after the trial. The runner keeps the manifest with the
+evidence. Two runs are a comparison when their setup, everything except
+`run_id` and `trial`, differs only in one declared intentional change. A
+comparison is never graded.
 
 ## Grades
 

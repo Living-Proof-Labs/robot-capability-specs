@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
 import {
@@ -27,6 +26,62 @@ test('scenario parameters schema is versioned and compiles', async () => {
     assert.ok(schema.$defs.expression.description.includes(op), op);
   }
   assert.equal(schema.properties.parameters.properties.command_speed.properties.value.exclusiveMinimum, 0);
+});
+
+test('a trial count requirement does not return', async () => {
+  const parameters = await json(SCHEMA);
+  const description = await json('specs/scenarios/scenario-description.schema.json');
+  const manifest = await json('specs/robots/run-manifest.schema.json');
+  assert.equal(Object.hasOwn(parameters.properties.parameters.properties, 'trials'), false);
+  assert.equal(parameters.properties.parameters.required.includes('trials'), false);
+  assert.equal(Object.hasOwn(description.properties.parameters.properties, 'trials'), false);
+  assert.equal(description.properties.parameters.required.includes('trials'), false);
+  assert.equal(Object.hasOwn(manifest.properties, 'trials'), false);
+  assert.equal(manifest.required.includes('trials'), false);
+  assert.equal(manifest.required.includes('trial'), true);
+  assert.deepEqual(manifest.properties.trial.required, ['name', 'path', 'sha256', 'outcome']);
+  assert.match(manifest.properties.trial.properties.path.pattern, /\^trials\//);
+  for (const schema of [parameters, description, manifest]) {
+    assert.doesNotMatch(JSON.stringify(schema), /"count"|trial_policy|run_rule|identical trials|repeatability/);
+  }
+  const files = [
+    'specs/scenarios/walk-hallway/parameters.json',
+    'specs/scenarios/walk-hallway/description.json',
+    'specs/scenarios/walk-hallway/README.md',
+    'specs/scenarios/walk-hallway/walk-hallway.feature',
+    'specs/scenarios/walk-corner/parameters.json',
+    'specs/scenarios/walk-corner/description.json',
+    'specs/scenarios/walk-corner/README.md',
+    'specs/scenarios/walk-corner/walk-corner.feature',
+    'specs/scenarios/walk-corner-left/parameters.json',
+    'specs/scenarios/walk-corner-left/description.json',
+    'specs/scenarios/walk-corner-left/README.md',
+    'specs/scenarios/walk-corner-left/walk-corner-left.feature',
+    'specs/scenarios/walk-corner-right/parameters.json',
+    'specs/scenarios/walk-corner-right/description.json',
+    'specs/scenarios/walk-corner-right/README.md',
+    'specs/scenarios/walk-corner-right/walk-corner-right.feature',
+    'specs/robots/examples/unitree-g1/run-manifest-stock.json',
+    'specs/robots/examples/unitree-g1/run-manifest-playground.json',
+    'docs/glossary.md',
+  ];
+  for (const file of files) {
+    const text = await readFile(file, 'utf8');
+    assert.doesNotMatch(text, /one or more identical trials/, file);
+    assert.doesNotMatch(text, /identical[- ]trials?/i, file);
+    assert.doesNotMatch(text, /<trials>/, file);
+    assert.doesNotMatch(text, /trial_policy|run_rule/, file);
+    assert.doesNotMatch(text, /"count"\s*:/, file);
+    assert.doesNotMatch(text, /\| `trials` \|/, file);
+    assert.doesNotMatch(text, /Further identical trials|the trial rule|Repeated trials are reported in full/, file);
+    if (file.endsWith('.feature')) assert.doesNotMatch(text, /^\s*\|[^\n]*\btrials\b[^\n]*\|/m, file);
+  }
+  const hallway = await json(HALLWAY + 'parameters.json');
+  hallway.parameters.trials = {
+    count: 1, identical: true, retries: false, trial_policy: 'all-required-v1', run_rule: 'every-trial-passes',
+  };
+  const validate = await validator();
+  assert.equal(validate(hallway), false);
 });
 
 test('walk-hallway parameters validate, have no dangling reference and name places hallway-open declares', async () => {
@@ -114,16 +169,6 @@ test('a non-finite result is an ERROR and command_speed <= 0 is an ERROR', async
   assert.throws(() => resolve(p, { ...c.inputs, route_length: Infinity }), isError);
 });
 
-// parameters.json is unchanged since v2.1.0. parameter-cases.json changed in #49: each robot case
-// cites its robot release, and the T1 fall_base_height is 0.44 from livingproof-booster-t1 v1.0.3.
-test('walk-hallway parameters.json is the v2.1.0 bytes and parameter-cases.json the #49 bytes', async () => {
-  const hash = async path => createHash('sha256').update(await readFile(path)).digest('hex');
-  assert.equal(await hash(HALLWAY + 'parameters.json'),
-    '9226aa6bc0e577863bdc210514e7e7c3a7edc32f49c4f7b46aa7249837f08b3d');
-  assert.equal(await hash(HALLWAY + 'parameter-cases.json'),
-    '1bee4bdd6001a322bb8d27d2106319256dd712655b8584870d753ef5fd032904');
-});
-
 test('walk-hallway parameters agree with description.json and the README acceptance', async () => {
   const p = await json(HALLWAY + 'parameters.json');
   const d = await json(HALLWAY + 'description.json');
@@ -134,9 +179,9 @@ test('walk-hallway parameters agree with description.json and the README accepta
   assert.deepEqual(p.parameters.command_speed, d.parameters.command_speed);
   assert.deepEqual(p.parameters.wall_clearance.values,
     Object.fromEntries(Object.entries(d.parameters.wall_clearance).map(([k, v]) => [k, v.value])));
-  assert.equal(p.parameters.trials.count, d.parameters.trials.count);
-  assert.equal(p.parameters.trials.retries, d.parameters.trials.retries);
-  assert.equal(Object.hasOwn(p.parameters.trials, 'seeds'), false);
+  assert.equal(Object.hasOwn(p.parameters, 'trials'), false);
+  assert.equal(Object.hasOwn(d.parameters, 'trials'), false);
+  assert.doesNotMatch(d.mission.grading, /one or more identical trials/);
   assert.equal(p.limits.time_limit.formula, d.parameters.time_limit.formula);
   for (const name of ['lateral_limit', 'fall_height']) assert.equal(p.limits[name].formula, d.limits[name].formula, name);
   assert.ok(d.limits.exit_segment.formula.endsWith('clear_width ÷ 2'));
@@ -157,9 +202,7 @@ test('scenario parameters schema rejects an unknown field, seeds, a stated value
   const good = await json(HALLWAY + 'parameters.json');
   const bad = [
     p => { p.extra = true; },
-    p => { p.parameters.trials.seeds = [0]; },
-    p => { p.parameters.trials.identical = false; },
-    p => { p.parameters.trials.retries = true; },
+    p => { p.parameters.trials = { count: 1 }; },
     p => { p.limits.lateral_limit.value = 0.49; },
     p => { p.limits.time_limit.expression = { op: 'pow', args: [2, 3] }; },
     p => { p.limits.time_limit.expression = { op: 'add', args: [5] }; },
@@ -188,7 +231,7 @@ test('the reference checker rejects every reference that names nothing real', as
   const cases = [
     [p => { p.limits.lateral_limit.expression.args[0].args[0] = { input: 'hallway_width' }; }, /unknown input hallway_width/],
     [p => { p.limits.time_limit.expression.args[0].args[1] = { parameter: 'speed' }; }, /unknown parameter speed/],
-    [p => { p.limits.time_limit.expression.args[0].args[1] = { parameter: 'trials' }; }, /parameter trials is not numeric/],
+    [p => { p.limits.time_limit.expression.args[0].args[1] = { parameter: 'trials' }; }, /unknown parameter trials/],
     [p => { p.limits.fall_height.expression = { input: 'robot_class' }; }, /robot_class is not a quantity/],
     [p => { p.checks[1].limit = 'lateral'; }, /checks\[1\]\.limit names no limit: lateral/],
     [p => { p.parameters.wall_clearance.by = 'robot_kind'; }, /not a category input/],

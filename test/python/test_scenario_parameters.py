@@ -2,7 +2,6 @@
 """Conformance tests for the Python scenario-parameter reference."""
 
 import copy
-import hashlib
 import json
 import math
 import unittest
@@ -23,9 +22,6 @@ from livingproof_scenario_parameters import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-PARAMETERS_SHA256 = '9226aa6bc0e577863bdc210514e7e7c3a7edc32f49c4f7b46aa7249837f08b3d'
-# parameter-cases.json changed in #49 (robot case sources, T1 fall_base_height 0.44).
-CASES_SHA256 = '1bee4bdd6001a322bb8d27d2106319256dd712655b8584870d753ef5fd032904'
 ERROR_MESSAGES = {
     'Robot width in centimetres is an ERROR': 'input robot_width has unit "cm", expected m',
     'Fall height without a unit is an ERROR': 'input fall_base_height has unit undefined, expected m',
@@ -176,10 +172,10 @@ class ScenarioParameterTests(unittest.TestCase):
             p['limits']['time_limit']['expression']['args'][0]['args'][1] = {'parameter': 'speed'}
         self._assert_rule(edit, 'unknown parameter speed')
 
-    def test_reference_errors_parameter_not_numeric(self):
+    def test_reference_errors_removed_trial_parameter(self):
         def edit(p):
             p['limits']['time_limit']['expression']['args'][0]['args'][1] = {'parameter': 'trials'}
-        self._assert_rule(edit, 'parameter trials is not numeric')
+        self._assert_rule(edit, 'unknown parameter trials')
 
     def test_reference_errors_unknown_operator(self):
         self._assert_rule(lambda p: p['limits']['time_limit'].__setitem__('expression', {'op': 'pow', 'args': [2, 3]}),
@@ -288,12 +284,6 @@ class ScenarioParameterTests(unittest.TestCase):
             self.assertEqual(result['inputs']['route_length'], 5.5)
             self.assertEqual(result['limits']['lateral_limit'], 0.525)
             self.assertTrue(result['preconditions']['fits_width'])
-
-    def test_parameter_files_are_the_pinned_bytes(self):
-        self.assertEqual(hashlib.sha256((ROOT / 'specs/scenarios/walk-hallway/parameters.json').read_bytes()).hexdigest(),
-                         PARAMETERS_SHA256)
-        self.assertEqual(hashlib.sha256((ROOT / 'specs/scenarios/walk-hallway/parameter-cases.json').read_bytes()).hexdigest(),
-                         CASES_SHA256)
 
     def test_clean_parameter_file_has_no_reference_errors(self):
         self.assertEqual(reference_errors(self.params), [])

@@ -23,7 +23,7 @@ profiles. Formats are defined in
 | As a verifier, I want the corner judged against each robot's own size and configuration, so that a humanoid and a quadruped are held to fair, declared thresholds. | `A robot walks around the left corner` |
 | As a reader of a report, I want turning the corner to be its own step, so that "never reached the corner" and "turned the corner but drifted" are different results. | `The verifier assesses each trial with the corner evaluators` |
 | As a robot maker, I want my robot to reach the exit its own way, with joystick steering, a mission or anything else my adapter implements, so that the corner tests the outcome, not one shared way of driving. | `The adapter drives the robot its own way` |
-| As a reviewer, I want every trial reported, including failures and test-system errors, with versions, so that a run grade is honest and reproducible. | `Repeated trials are reported in full` |
+| As a reviewer, I want every trial reported, including failures and test-system errors, with versions, so that a run grade is honest and reproducible. | `The trial is reported in full` |
 | As a verifier, I want a robot that cannot fit, or whose adapter does not declare this scenario, reported as `UNSUPPORTED` before it runs, so that a non-result is never shown as a pass or a failure. | `A robot that cannot meet the preconditions` |
 
 Examples: [walk-corner-left.feature](walk-corner-left.feature).
@@ -75,7 +75,6 @@ Each rationale names the check, the time and the margin, for example
 | `fall_height` | `locomotion.fall_base_height` | Selected configuration profile |
 | `wall_clearance` | 0.05 m humanoid, 0.10 m quadruped | Robot class |
 | `lateral_limit` | clear width ÷ 2 − robot width ÷ 2 | World and robot profile |
-| `trials` | 1 | Default. Further identical trials show repeatability. A failed trial is not retried. |
 | Start | exact nominal pose at `spawn-west` | A different start, such as a spawn offset of +5 cm, is a declared comparison change. |
 
 Preconditions, checked before any trial and giving `UNSUPPORTED` when unmet:
@@ -129,7 +128,7 @@ was driven is reproducible.
 format, with no `command`, so a verifier and an evaluator compute limits from
 one file instead of keeping their own copy of each formula. It names the places used in the world
 (`spawn-west`, `end-north`, the route `route-forward`, and `corner` as a place
-to pass through), the shared parameters and the trial rule, and writes each limit and precondition as
+to pass through), the shared parameters, and writes each limit and precondition as
 an expression over named inputs. The inputs, rounding, fit check and place terms
 are the same as walk-hallway's: `route_length` is measured along the route
 from the point on it nearest the start pose, limits round to 4 decimal places
