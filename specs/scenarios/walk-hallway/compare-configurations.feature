@@ -19,7 +19,7 @@ Feature: Compare configuration profiles on one robot
 
   Scenario: The comparison shows both configurations
     Given completed runs for robot "unitree-g1" with configuration profiles "stock" and "playground"
-    And their run manifests differ only in the configuration profile
+    And their run manifests' setup differs only in the configuration profile
     When the comparison is reported
     Then it shows each run's trial outcomes and grade
     And it shows both configurations even if one has grade FAIL or INSUFFICIENT_EVIDENCE
