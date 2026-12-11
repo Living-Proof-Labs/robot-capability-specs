@@ -84,6 +84,30 @@ test('the two G1 manifests differ in configuration, run id and the recorded tria
   assert.deepEqual(differing.sort(), ['configuration', 'run_id', 'trial']);
 });
 
+test('the manifest trial record accepts only a well-formed name, path, sha256 and outcome', async () => {
+  const v = await validators();
+  const manifest = await json(EXAMPLE + 'run-manifest-stock.json');
+  const check = (field, value) => v.manifest({ ...manifest, trial: { ...manifest.trial, [field]: value } });
+  const hex = 'a'.repeat(64);
+  for (const outcome of ['PASS', 'FAIL', 'ERROR']) assert.equal(check('outcome', outcome), true, outcome);
+  for (const outcome of ['INSUFFICIENT_EVIDENCE', 'UNSUPPORTED', 'pass', '', 'time_limit']) {
+    assert.equal(check('outcome', outcome), false, outcome);
+  }
+  assert.equal(check('sha256', hex), true);
+  for (const sha of ['A'.repeat(64), 'a'.repeat(63), 'a'.repeat(65), 'g'.repeat(64), '', 'sha256:' + hex]) {
+    assert.equal(check('sha256', sha), false, sha);
+  }
+  for (const name of ['g1-stock', 'run1', 'a']) assert.equal(check('name', name), true, name);
+  for (const name of ['', 'G1-stock', 'g1_stock', '-g1', 'g1-', 'g1--stock', '..', 'g1/stock', 'g1 stock']) {
+    assert.equal(check('name', name), false, name);
+  }
+  for (const path of ['trials/g1-stock/trial.json']) assert.equal(check('path', path), true, path);
+  for (const path of ['trials/../../etc/trial.json', '../trials/x/trial.json', '/trials/x/trial.json',
+    'trials\\x\\trial.json', 'trials/x/other.json', 'trials/x/y/trial.json', 'trials//trial.json']) {
+    assert.equal(check('path', path), false, path);
+  }
+});
+
 test('schemas reject copied profile contents, malformed names and bad hashes', async () => {
   const v = await validators();
   const manifest = await json(EXAMPLE + 'run-manifest-stock.json');
