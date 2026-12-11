@@ -121,8 +121,7 @@
       "additionalProperties": false,
       "required": [
         "command_speed",
-        "wall_clearance",
-        "trials"
+        "wall_clearance"
       ],
       "properties": {
         "command_speed": {
@@ -168,39 +167,6 @@
                 "type": "number",
                 "exclusiveMinimum": 0
               }
-            }
-          }
-        },
-        "trials": {
-          "description": "A run is count identical trials at the exact nominal start. There are no seeds. Identical trials check repeatability; they are not independent samples, and trials that disagree are a test-system finding.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "count",
-            "identical",
-            "retries",
-            "trial_policy",
-            "run_rule"
-          ],
-          "properties": {
-            "count": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            },
-            "identical": {
-              "const": true
-            },
-            "retries": {
-              "const": false
-            },
-            "trial_policy": {
-              "description": "Policy that turns one trial's evaluator results into its outcome.",
-              "const": "all-required-v1"
-            },
-            "run_rule": {
-              "description": "How trial outcomes become the run grade. every-trial-passes: the run passes only when every completed trial passes.",
-              "const": "every-trial-passes"
             }
           }
         }
@@ -466,7 +432,7 @@
       }
     },
     "expression": {
-      "description": "A number, a named quantity input, a named numeric parameter, or an arithmetic operator over two or more expressions, applied left to right. Operators: add, sub, mul and div in expressions; le (≤), lt (<), ge (≥) and gt (>) between two expressions in conditions. A parameter reference must name a numeric parameter: command_speed, or wall_clearance, which resolves for the robot's class. trials is not numeric.",
+      "description": "A number, a named quantity input, a named numeric parameter, or an arithmetic operator over two or more expressions, applied left to right. Operators: add, sub, mul and div in expressions; le (≤), lt (<), ge (≥) and gt (>) between two expressions in conditions. A parameter reference must name a numeric parameter: command_speed, or wall_clearance, which resolves for the robot's class.",
       "oneOf": [
         {
           "type": "number"

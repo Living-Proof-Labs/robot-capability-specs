@@ -32,8 +32,9 @@ test('schemas compile and name their formats', async () => {
   const v = await validators();
   for (const [name, validate] of Object.entries(v)) assert.equal(typeof validate, 'function', name);
   const manifest = await json(DIR + 'run-manifest.schema.json');
-  assert.equal(manifest.properties.trials.properties.count.default, 1);
-  assert.deepEqual(manifest.properties.trials.required, ['count']);
+  assert.equal(manifest.properties.trials, undefined);
+  assert.deepEqual(manifest.properties.trial.required, ['name', 'path', 'sha256', 'outcome']);
+  assert.equal(manifest.properties.trial.properties.path.pattern, '^trials/[a-z0-9]+(?:-[a-z0-9]+)*/trial\\.json$');
 });
 
 test('illustrative G1 examples validate and are labelled illustrative', async () => {
@@ -68,17 +69,19 @@ test('run manifests cite profiles by name, version and file sha256 only', async 
     assert.deepEqual(manifest.configuration, { name, version: profile.version,
       sha256: await sha256(`${EXAMPLE}configurations/${name}.json`) });
     assert.equal(manifest.robot.profile_sha256, robotHash);
-    assert.equal(manifest.trials.count, 1);
-    assert.equal(Object.hasOwn(manifest.trials, 'seeds'), false);
-    assert.equal(Object.hasOwn(manifest.trials, 'required_passes'), false);
+    assert.equal(manifest.trial.path, `trials/${manifest.trial.name}/trial.json`);
+    assert.equal(Object.hasOwn(manifest, 'trials'), false);
+    assert.equal(Object.hasOwn(manifest.trial, 'count'), false);
+    assert.equal(Object.hasOwn(manifest.trial, 'seeds'), false);
+    assert.equal(Object.hasOwn(manifest.trial, 'required_passes'), false);
   }
 });
 
-test('the two G1 manifests differ only in configuration and run_id', async () => {
+test('the two G1 manifests differ in configuration, run id and the recorded trial', async () => {
   const a = await json(EXAMPLE + 'run-manifest-stock.json');
   const b = await json(EXAMPLE + 'run-manifest-playground.json');
   const differing = Object.keys(a).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
-  assert.deepEqual(differing.sort(), ['configuration', 'run_id']);
+  assert.deepEqual(differing.sort(), ['configuration', 'run_id', 'trial']);
 });
 
 test('schemas reject copied profile contents, malformed names and bad hashes', async () => {
@@ -89,9 +92,11 @@ test('schemas reject copied profile contents, malformed names and bad hashes', a
   const profile = await json(EXAMPLE + 'configurations/stock.json');
   assert.equal(v.configuration({ ...profile, name: 'Stock Profile' }), false);
   assert.equal(v.configuration({ ...profile, locomotion: { fall_base_height: { value: 1, unit: 'm', source: 'chosen' } } }), false);
-  const trialsWithoutCount = { ...manifest.trials };
-  delete trialsWithoutCount.count;
-  assert.equal(v.manifest({ ...manifest, trials: trialsWithoutCount }), false);
+  assert.equal(v.manifest({ ...manifest, trials: { count: 1 } }), false);
+  const withoutTrial = { ...manifest };
+  delete withoutTrial.trial;
+  assert.equal(v.manifest(withoutTrial), false);
+  assert.equal(v.manifest({ ...manifest, trial: { ...manifest.trial, count: 2 } }), false);
 });
 
 test('walk-hallway examples parse with no numeric literals', async () => {
@@ -134,6 +139,7 @@ test('scenario example numbers are labelled illustrative and grades are listed',
   assert.match(glossary, /never a robot grade/);
   assert.match(glossary, /If no trial completes because of test-system errors, the run is not evaluated and the grade is `INSUFFICIENT_EVIDENCE`/);
   assert.doesNotMatch(glossary, /five values/);
+  assert.doesNotMatch(glossary, /one or more identical trials/);
   const robots = await readFile(DIR + 'README.md', 'utf8');
   assert.doesNotMatch(doc + robots, /verdict/i);
   assert.doesNotMatch(robots, /\| `ERROR` \|/);

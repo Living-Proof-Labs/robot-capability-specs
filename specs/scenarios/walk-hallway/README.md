@@ -72,7 +72,6 @@ rationale names the check, the time and the margin, for example
 | `fall_height` | `locomotion.fall_base_height` | Selected configuration profile |
 | `wall_clearance` | 0.05 m humanoid, 0.10 m quadruped | Robot class |
 | `lateral_limit` | clear width ÷ 2 − robot width ÷ 2 | World and robot profile |
-| `trials` | 1 | Default. Further identical trials show repeatability. A failed trial is not retried. |
 | Start | exact nominal pose at `spawn-entrance` | A different start, such as a spawn offset of +5 cm, is a declared comparison change. |
 
 Preconditions, checked before any trial and giving `UNSUPPORTED` when unmet:
@@ -90,7 +89,7 @@ is the same in both; selecting a profile is the feature toggle.
 | `playground` | MuJoCo Playground `g1_policy.onnx` | Google DeepMind |
 
 Both runs use the same world, placement, simulator and command speed; their run
-manifests differ only in `configuration` and `run_id`. The comparison sets the
+manifests differ in `configuration`, `run_id` and the recorded `trial`. The comparison sets the
 runs side by side and is never graded. Each run keeps its own grade. The
 comparison reports each run's trial outcomes and grade, always showing both.
 
@@ -101,9 +100,7 @@ Example comparison, **illustrative numbers only, not measured**:
 | `stock` | 1 trial (illustrative) | `FAIL` | fall (illustrative) |
 | `playground` | 1 trial (illustrative) | `PASS` | none (illustrative) |
 
-A configuration that falls is a valid `FAIL`, reported and not retried. In a
-deterministic simulator, identical trials that disagree are a reproducibility
-finding about the test system.
+A configuration that falls is a valid `FAIL`, and it is reported.
 
 ## Parameter file
 
@@ -112,7 +109,7 @@ finding about the test system.
 format, so a verifier and an evaluator compute limits from one file instead of
 keeping their own copy of each formula. It names the places used in the world
 (`spawn-entrance`, `exit` and the route `passage-centreline`), the constant
-`[command_speed, 0, 0]` command, the shared parameters and the trial rule, and
+`[command_speed, 0, 0]` command, the shared parameters, and
 writes each limit and precondition as an expression over named inputs.
 
 - **Inputs.** `route_length` is measured along the route from the point on it

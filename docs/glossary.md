@@ -6,7 +6,7 @@ They align with the concepts on the Living Proof Labs website; where a word had
 two meanings, the choice made here is noted.
 
 Examples are illustrative. They are not pass bars. Each specification states
-its own acceptance rule. A run defaults to one identical trial at the exact
+its own acceptance rule. A run records one trial at the exact
 nominal pose.
 
 | Term | Meaning | Example |
@@ -23,7 +23,7 @@ nominal pose.
 | **Acceptance** | The part of a specification that says what is good enough: one rule per metric, written over robot and configuration profile fields, plus the grading policy for the run. | The default trial meets every metric rule |
 | **Grading policy** | The named rule that turns completed trial outcomes into the run grade. A test-system `ERROR` is reported on the job and on the trial, is never a robot grade, and is never counted as a robot fail. If no trial completes because of test-system errors, the run is not evaluated and the grade is `INSUFFICIENT_EVIDENCE`. Used instead of *policy* for this meaning, so that *policy* in robotics keeps meaning a learned controller. | `all-required-v1` |
 | **Run manifest** | The generated, never committed record of exactly what one run uses, written before the first trial: specification tag, scenario, world, simulator and adapter, robot repository commit, selected configuration profile name, version and sha256, and resolved parameters. Every trial in the run uses this fixed setup, including the nominal start pose. | `run-manifest.json` |
-| **Run** | One scenario executed as one or more identical trials in sequence. The default is 1. Extra trials show repeatability. A grading policy turns the completed trial outcomes into the run grade. A test-system `ERROR` is reported on the job and on the trial and is never a robot grade. If no trial completes because of test-system errors, the run is not evaluated and the grade is `INSUFFICIENT_EVIDENCE`. In a deterministic simulator, repeats that disagree are a reproducibility finding about the test system. | One walk-hallway trial at the nominal pose |
+| **Run** | One scenario executed as one trial: the robot executing the scenario. A test-system `ERROR` is reported on the job and on the trial and is never a robot grade. If no trial completes because of test-system errors, the run is not evaluated and the grade is `INSUFFICIENT_EVIDENCE`. | One walk-hallway trial at the nominal pose |
 | **Trial** | One execution of a scenario under the run manifest's fixed setup. Every trial in a run uses the same configuration, world, placement, simulator, version and deterministic start. | The default trial of walk-hallway |
 | **Trial outcome** | The result of one completed trial. `PASS` or `FAIL` is the robot outcome. `ERROR` is a test-system status reported on that trial and on the job. It is never a robot grade and is never counted as a robot fail. | `FAIL`, first failing metric `wall_contacts` |
 | **Grade** | The result of applying a grading policy to a run, replacing the earlier word *verdict*. One of `PASS`, `FAIL`, `INSUFFICIENT_EVIDENCE` and `UNSUPPORTED`. `ERROR` is not a grade. | `PASS` |

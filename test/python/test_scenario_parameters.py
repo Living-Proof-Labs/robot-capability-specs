@@ -23,7 +23,7 @@ from livingproof_scenario_parameters import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-PARAMETERS_SHA256 = '9226aa6bc0e577863bdc210514e7e7c3a7edc32f49c4f7b46aa7249837f08b3d'
+PARAMETERS_SHA256 = 'cdfca0496ba9035fd2be1b7a7052cb2b91918f027f731de2b977bfe17065ed7c'
 # parameter-cases.json changed in #49 (robot case sources, T1 fall_base_height 0.44).
 CASES_SHA256 = '1bee4bdd6001a322bb8d27d2106319256dd712655b8584870d753ef5fd032904'
 ERROR_MESSAGES = {
@@ -176,10 +176,10 @@ class ScenarioParameterTests(unittest.TestCase):
             p['limits']['time_limit']['expression']['args'][0]['args'][1] = {'parameter': 'speed'}
         self._assert_rule(edit, 'unknown parameter speed')
 
-    def test_reference_errors_parameter_not_numeric(self):
+    def test_reference_errors_removed_trial_parameter(self):
         def edit(p):
             p['limits']['time_limit']['expression']['args'][0]['args'][1] = {'parameter': 'trials'}
-        self._assert_rule(edit, 'parameter trials is not numeric')
+        self._assert_rule(edit, 'unknown parameter trials')
 
     def test_reference_errors_unknown_operator(self):
         self._assert_rule(lambda p: p['limits']['time_limit'].__setitem__('expression', {'op': 'pow', 'args': [2, 3]}),

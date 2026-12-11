@@ -2,7 +2,7 @@
 @walk_hallway
 Feature: Walk the open hallway
   A robot uses the controller in its selected configuration profile to walk from the entrance to the exit.
-  One run is one or more identical trials under the run manifest. The default is one trial at the exact nominal pose.
+  One run records one trial, the robot executing the scenario, under the run manifest. The trial starts at the exact nominal pose.
 
   Scenario Outline: A robot walks the open hallway
     Given world "hallway-open" at its pinned version in simulator <simulator>

@@ -139,7 +139,6 @@
         "route_length",
         "command_speed",
         "time_limit",
-        "trials",
         "wall_clearance"
       ],
       "properties": {
@@ -167,25 +166,6 @@
             },
             "formula": {
               "$ref": "#/$defs/text"
-            }
-          }
-        },
-        "trials": {
-          "description": "How many identical trials one run performs at the nominal start. The default count is 1. A failed trial is not retried.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "count",
-            "retries"
-          ],
-          "properties": {
-            "count": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
-            },
-            "retries": {
-              "type": "boolean"
             }
           }
         },

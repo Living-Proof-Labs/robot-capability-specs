@@ -9,5 +9,5 @@
   "robot": {"id": "unitree-g1", "repo": "https://github.com/Living-Proof-Labs/livingproof-unitree-g1", "commit": "0000000000000000000000000000000000000000", "profile_sha256": "49f4c5eea4827428f731b31a5ce70ecdf637fd25c7d0499a1408659d4bd503fe"},
   "configuration": {"name": "stock", "version": "1.0.0", "sha256": "1d6ba77e715588c89aef6fb8305dba4ed7b8a277f30c62ce14e7ed2500147efd"},
   "parameters": {"command_speed": 0.5, "time_limit": 27.0, "fall_height": 0.5, "wall_clearance": 0.05},
-  "trials": {"count": 1}
+  "trial": {"name": "unitree-g1-stock-mujoco-hallway", "path": "trials/unitree-g1-stock-mujoco-hallway/trial.json", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "outcome": "FAIL"}
 }

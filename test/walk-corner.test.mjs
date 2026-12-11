@@ -127,8 +127,9 @@ test('walk-corner parameters agree with description.json and the README acceptan
   assert.deepEqual(p.parameters.command_speed, d.parameters.command_speed);
   assert.deepEqual(p.parameters.wall_clearance.values,
     Object.fromEntries(Object.entries(d.parameters.wall_clearance).map(([k, v]) => [k, v.value])));
-  assert.equal(p.parameters.trials.count, d.parameters.trials.count);
-  assert.equal(p.parameters.trials.retries, d.parameters.trials.retries);
+  assert.equal(Object.hasOwn(p.parameters, 'trials'), false);
+  assert.equal(Object.hasOwn(d.parameters, 'trials'), false);
+  assert.doesNotMatch(d.mission.grading, /one or more identical trials/);
   assert.equal(p.limits.time_limit.formula, d.parameters.time_limit.formula);
   for (const name of ['lateral_limit', 'fall_height']) assert.equal(p.limits[name].formula, d.limits[name].formula, name);
   assert.equal(p.preconditions.fits_width.formula, d.limits.fits_width.formula);
@@ -140,7 +141,7 @@ test('walk-corner parameters agree with description.json and the README acceptan
   assert.match(readme, /\| `command_speed` \| 0\.5 m\/s/);
   assert.match(readme, /Route length 5\.5 m/);
   assert.match(readme, /0\.05 m humanoid, 0\.10 m quadruped/);
-  assert.match(readme, /\| `trials` \| 1 \|/);
+  assert.doesNotMatch(readme, /\| `trials` \|/);
   assert.match(readme, /`scenario_supported`/);
   assert.ok(readme.includes('](../../robots/README.md#scenario-support)'));
   assert.doesNotMatch(readme, /follower|pursuit|lookahead|turn_interface|velocity_interface/);

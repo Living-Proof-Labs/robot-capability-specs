@@ -2,7 +2,7 @@
 @walk_corner
 Feature: Walk around the corner
   The robot walks down one hallway, turns the corner, and reaches the end of the next hallway.
-  One run is one or more identical trials under the run manifest. The default is one trial at the exact nominal pose.
+  One run records one trial, the robot executing the scenario, under the run manifest. The trial starts at the exact nominal pose.
 
   Scenario Outline: A robot walks around the corner
     Given world "hallway-corner" at its pinned version in simulator <simulator>

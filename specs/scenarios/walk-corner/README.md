@@ -75,7 +75,6 @@ Each rationale names the check, the time and the margin, for example
 | `fall_height` | `locomotion.fall_base_height` | Selected configuration profile |
 | `wall_clearance` | 0.05 m humanoid, 0.10 m quadruped | Robot class |
 | `lateral_limit` | clear width ÷ 2 − robot width ÷ 2 | World and robot profile |
-| `trials` | 1 | Default. Further identical trials show repeatability. A failed trial is not retried. |
 | Start | exact nominal pose at `spawn-entrance` | A different start, such as a spawn offset of +5 cm, is a declared comparison change. |
 
 Preconditions, checked before any trial and giving `UNSUPPORTED` when unmet:
@@ -129,7 +128,7 @@ was driven is reproducible.
 format, with no `command`, so a verifier and an evaluator compute limits from
 one file instead of keeping their own copy of each formula. It names the places used in the world
 (`spawn-entrance`, `exit`, the route `route-centreline`, and `corner` as a place
-to pass through), the shared parameters and the trial rule, and writes each limit and precondition as
+to pass through), the shared parameters, and writes each limit and precondition as
 an expression over named inputs. The inputs, rounding, fit check and place terms
 are the same as walk-hallway's: `route_length` is measured along the route
 from the point on it nearest the start pose, limits round to 4 decimal places

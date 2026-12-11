@@ -1,5 +1,5 @@
 {
-  "$comment": "Acceptance for walk-corner-left 0.2.0 on hallway-corner 0.2.0, forward traversal from livingproof-worlds v1.4.0. See world-source.json for exact released provenance. Acceptance and trial policy are unchanged from historical walk-corner 0.1.0.",
+  "$comment": "Acceptance for walk-corner-left 0.2.0 on hallway-corner 0.2.0, forward traversal from livingproof-worlds v1.4.0. See world-source.json for exact released provenance. Acceptance is unchanged from historical walk-corner 0.1.0.",
   "format": "livingproof-scenario-parameters/0.1",
   "scenario": {
     "id": "walk-corner-left",
@@ -29,13 +29,6 @@
         "humanoid": 0.05,
         "quadruped": 0.1
       }
-    },
-    "trials": {
-      "count": 1,
-      "identical": true,
-      "retries": false,
-      "trial_policy": "all-required-v1",
-      "run_rule": "every-trial-passes"
     }
   },
   "inputs": {
