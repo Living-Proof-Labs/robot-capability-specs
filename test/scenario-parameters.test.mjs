@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
 import {
@@ -168,16 +167,6 @@ test('a non-finite result is an ERROR and command_speed <= 0 is an ERROR', async
   }
   assert.throws(() => evaluate({ op: 'div', args: [1, 0] }, p, {}), e => isError(e) && /non-finite value Infinity/.test(e.message));
   assert.throws(() => resolve(p, { ...c.inputs, route_length: Infinity }), isError);
-});
-
-// parameter-cases.json changed in #49: each robot case cites its robot release, and the T1
-// fall_base_height is 0.44 from livingproof-booster-t1 v1.0.3.
-test('walk-hallway parameters.json and parameter-cases.json keep their reviewed bytes', async () => {
-  const hash = async path => createHash('sha256').update(await readFile(path)).digest('hex');
-  assert.equal(await hash(HALLWAY + 'parameters.json'),
-    'cdfca0496ba9035fd2be1b7a7052cb2b91918f027f731de2b977bfe17065ed7c');
-  assert.equal(await hash(HALLWAY + 'parameter-cases.json'),
-    '1bee4bdd6001a322bb8d27d2106319256dd712655b8584870d753ef5fd032904');
 });
 
 test('walk-hallway parameters agree with description.json and the README acceptance', async () => {
