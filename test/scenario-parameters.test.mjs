@@ -69,10 +69,13 @@ test('a trial count requirement does not return', async () => {
   for (const file of files) {
     const text = await readFile(file, 'utf8');
     assert.doesNotMatch(text, /one or more identical trials/, file);
+    assert.doesNotMatch(text, /identical[- ]trials?/i, file);
+    assert.doesNotMatch(text, /<trials>/, file);
     assert.doesNotMatch(text, /trial_policy|run_rule/, file);
     assert.doesNotMatch(text, /"count"\s*:/, file);
     assert.doesNotMatch(text, /\| `trials` \|/, file);
-    assert.doesNotMatch(text, /Further identical trials|the trial rule/, file);
+    assert.doesNotMatch(text, /Further identical trials|the trial rule|Repeated trials are reported in full/, file);
+    if (file.endsWith('.feature')) assert.doesNotMatch(text, /^\s*\|[^\n]*\btrials\b[^\n]*\|/m, file);
   }
   const hallway = await json(HALLWAY + 'parameters.json');
   hallway.parameters.trials = {

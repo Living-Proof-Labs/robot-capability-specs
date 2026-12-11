@@ -146,7 +146,11 @@ test('scenario example numbers are labelled illustrative and grades are listed',
   assert.match(robots, /never a robot grade/);
   assert.match(glossary, /replacing the earlier word \*verdict\*/);
   const feature = await readFile('specs/scenarios/walk-hallway/walk-hallway.feature', 'utf8');
-  assert.match(feature, /\| 1\s+\| 0\s+\| 0\s+\| 1\s+\| INSUFFICIENT_EVIDENCE \|/);
+  assert.match(feature, /\| ERROR\s+\| INSUFFICIENT_EVIDENCE \|/);
+  assert.doesNotMatch(feature, /identical[- ]trials?|<trials>/i);
+  const guard = await readFile('test/scenario-parameters.test.mjs', 'utf8');
+  assert.match(guard, /<trials>/);
+  assert.match(guard, /identical\[- \]trials\?/);
   assert.match(feature, /reported on the job and on the trial and is never a robot grade/);
   assert.match(feature, /if no trial completes the run is not evaluated and the grade is INSUFFICIENT_EVIDENCE/);
 });

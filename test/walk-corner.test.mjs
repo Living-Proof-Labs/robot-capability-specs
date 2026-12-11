@@ -202,7 +202,8 @@ test('walk-corner Gherkin parses, uses the step vocabulary and names every evalu
   assert.ok(walk.includes('robot manifest lists scenario "walk-corner"'));
   assert.ok(walk.includes('the robot adapter drives the robot its own way'));
   assert.doesNotMatch(source, /pursuit|follower|turn rate|turn_interface/);
-  assert.match(source, /\| 1\s+\| 0\s+\| 0\s+\| 1\s+\| INSUFFICIENT_EVIDENCE \|/);
+  assert.match(source, /\| ERROR\s+\| INSUFFICIENT_EVIDENCE \|/);
+  assert.doesNotMatch(source, /identical[- ]trials?|<trials>/i);
 });
 
 test('the command is optional: walk-corner has none, walk-hallway keeps its constant command', async () => {

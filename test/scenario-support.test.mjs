@@ -77,7 +77,7 @@ test('UNSUPPORTED cannot hide a failure: a robot that declares walk-corner and f
   const feature = await text(`${SCENARIOS}walk-corner/walk-corner.feature`);
   // The walk itself is only for a robot whose manifest lists walk-corner, and its grading table has a FAIL row.
   assert.match(feature, /whose robot manifest lists scenario "walk-corner"\n/);
-  assert.match(feature, /\| 1\s+\| 0\s+\| 1\s+\| 0\s+\| FAIL\s+\|/);
+  assert.match(feature, /\| FAIL\s+\| FAIL\s+\|/);
   assert.match(feature, /Then any FAIL makes the trial FAIL/);
   // The precondition outline is the only place UNSUPPORTED is produced, and it runs no trial.
   const outline = feature.slice(feature.indexOf('Scenario Outline: A robot that cannot meet the preconditions'));

@@ -23,7 +23,7 @@ profiles. Formats are defined in
 | As a verifier, I want the corner judged against each robot's own size and configuration, so that a humanoid and a quadruped are held to fair, declared thresholds. | `A robot walks around the left corner` |
 | As a reader of a report, I want turning the corner to be its own step, so that "never reached the corner" and "turned the corner but drifted" are different results. | `The verifier assesses each trial with the corner evaluators` |
 | As a robot maker, I want my robot to reach the exit its own way, with joystick steering, a mission or anything else my adapter implements, so that the corner tests the outcome, not one shared way of driving. | `The adapter drives the robot its own way` |
-| As a reviewer, I want every trial reported, including failures and test-system errors, with versions, so that a run grade is honest and reproducible. | `Repeated trials are reported in full` |
+| As a reviewer, I want every trial reported, including failures and test-system errors, with versions, so that a run grade is honest and reproducible. | `The trial is reported in full` |
 | As a verifier, I want a robot that cannot fit, or whose adapter does not declare this scenario, reported as `UNSUPPORTED` before it runs, so that a non-result is never shown as a pass or a failure. | `A robot that cannot meet the preconditions` |
 
 Examples: [walk-corner-left.feature](walk-corner-left.feature).

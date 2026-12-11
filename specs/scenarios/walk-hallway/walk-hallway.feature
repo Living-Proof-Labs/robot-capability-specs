@@ -41,32 +41,31 @@ Feature: Walk the open hallway
     Then any FAIL makes the trial FAIL even when another observation is missing
     And the missing observation is still reported as a test-system ERROR on the trial
 
-  Scenario Outline: A grading policy turns trial outcomes into the run grade
-    Given a walk-hallway run of <trials> identical trials at the nominal start
-    And <passed> of those trials have outcome PASS and <failed> have outcome FAIL
-    And <errors> trials are test-system ERROR and did not complete
-    When the grading policy is applied to the completed trials
+  Scenario Outline: The trial outcome is the run grade
+    Given a walk-hallway run records one trial "unitree-g1-playground-mujoco-hallway" at the nominal start
+    And that trial's outcome is <outcome>
+    When the run is graded from that trial
     Then the run grade is <grade>
     And each ERROR is reported on the job and on the trial and is never a robot grade
     And if no trial completes the run is not evaluated and the grade is INSUFFICIENT_EVIDENCE
 
     Examples:
-      | trials | passed | failed | errors | grade                 |
-      | 1      | 1      | 0      | 0      | PASS                  |
-      | 1      | 0      | 1      | 0      | FAIL                  |
-      | 1      | 0      | 0      | 1      | INSUFFICIENT_EVIDENCE |
+      | outcome | grade                 |
+      | PASS    | PASS                  |
+      | FAIL    | FAIL                  |
+      | ERROR   | INSUFFICIENT_EVIDENCE |
 
-  Scenario: Repeated trials are reported in full
-    Given a walk-hallway run of identical trials under one fixed setup
+  Scenario: The trial is reported in full
+    Given a walk-hallway run records one trial "unitree-g1-playground-mujoco-hallway" under its fixed setup
     When the run is reported
-    Then every trial is listed with its outcome and its first failing metric
+    Then that trial is listed with its outcome and its first failing metric
     And a test-system ERROR is reported on the job and on the trial and is excluded from the run grade
 
-  Scenario: Disagreeing repeats are a reproducibility finding
-    Given a deterministic simulator and a walk-hallway run of identical trials
-    When two trials in that run disagree
-    Then the disagreement is reported as a reproducibility finding about the test system
-    And it is never counted as a robot fail
+  Scenario: The run records one named trial
+    Given a deterministic simulator and a walk-hallway run
+    When the run records trial "unitree-g1-playground-mujoco-hallway"
+    Then that trial is the only trial in the run
+    And a test-system finding on the trial is never counted as a robot fail
 
   Scenario Outline: A robot that cannot meet the preconditions
     Given a <robot_class> robot of width <width_m> metres, so wall_clearance is <wall_clearance_m> metres
@@ -84,7 +83,7 @@ Feature: Walk the open hallway
     Given a <robot_class> robot of width <width_m> metres, so wall_clearance is <wall_clearance_m> metres
     And the hallway clear width is <clear_width_m> metres
     When a run is requested
-    Then precondition "fits_width" is met and the planned trials run
+    Then precondition "fits_width" is met and the planned trial runs
 
     Examples:
       | robot_class | width_m | wall_clearance_m | clear_width_m |
