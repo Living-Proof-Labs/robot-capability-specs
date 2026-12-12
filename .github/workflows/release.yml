@@ -46,7 +46,7 @@ jobs:
     # The released shared Living Proof development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:5.0.0-development@sha256:8e3c0364a86c41cb8b2abfab9d52d76b48d3f8abc08bc10d973be5cbaceb73e8
+      image: ghcr.io/living-proof-labs/livingproof:5.0.4-development@sha256:7219e52e900e39c96ef8b0457016d79b326794f46599cab8bdb77f664fdeda52
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
@@ -104,7 +104,7 @@ jobs:
     # The released shared Living Proof development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:5.0.0-development@sha256:8e3c0364a86c41cb8b2abfab9d52d76b48d3f8abc08bc10d973be5cbaceb73e8
+      image: ghcr.io/living-proof-labs/livingproof:5.0.4-development@sha256:7219e52e900e39c96ef8b0457016d79b326794f46599cab8bdb77f664fdeda52
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
@@ -168,7 +168,7 @@ jobs:
           printf '%s  SHA256SUMS\n' "$CHECKSUM_DIGEST" | sha256sum --check --strict
           sha256sum --check --strict SHA256SUMS
       - name: Publish verified distributions and verify anonymous downloads
-        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@0bfdc72ea4b7968bbf975832787d29327b4520c7 # v10.0.10
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@c798a6c8c397a65a224119fe715a37f6355d5d1b # v10.0.11
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           asset-policy: strict
