@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Living-Proof-Labs/robot-capability-specs/specs/worlds/world-boundaries.schema.json",
+  "title": "livingproof-world-boundaries/0.1",
+  "description": "The trial boundaries every world conforming to world contract revision 0.5.0 declares: the closed floor region a trial is locked to, as named wall and floor-edge edges. Other world fields are allowed and checked by the layout schemas. The rules a schema cannot express (a simple counterclockwise polygon, edges on the world's walls and floor, a floor-edge for each endpoint segment, poses inside) are in the world contract README section 'Trial boundaries'.",
+  "type": "object",
+  "required": [
+    "boundaries"
+  ],
+  "properties": {
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vertices",
+        "edges"
+      ],
+      "properties": {
+        "vertices": {
+          "description": "[x, y] points on the floor (z = 0) in the world frame. Edge i runs from vertices[i] to vertices[(i + 1) % n], counterclockwise seen from +z.",
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/vec2"
+          }
+        },
+        "edges": {
+          "description": "One edge per vertex, in the same order. A wall edge is the inner face of a wall. A floor-edge is an open edge of the floor.",
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "kind"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "kind": {
+                "enum": [
+                  "wall",
+                  "floor-edge"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  }
+}

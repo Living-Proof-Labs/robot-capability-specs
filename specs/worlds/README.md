@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# World contract, revision 0.4.0
+# World contract, revision 0.5.0
 
 Copyright 2026 Living Proof Labs contributors. [Apache-2.0](../../LICENSE).
 
@@ -119,6 +119,50 @@ integration. Keep released world directories and historical evidence unchanged.
 
 See the published [reusable simple worlds authoring guidance](https://docs.livingprooflabs.com/collaboration-guidelines/docs/developer-interface.html#reusable-simple-worlds).
 This is a reading backlink; pinned repository guidance remains authoritative.
+
+## Trial boundaries (revision 0.5.0)
+
+Every world conforming to this revision declares `boundaries`: the closed region on
+the floor that a trial is locked to. It must meet
+[world-boundaries.schema.json](world-boundaries.schema.json)
+(`livingproof-world-boundaries/0.1`) and these rules, which a schema cannot express.
+`boundaryErrors` in `tooling/world-layout.mjs` checks them after schema validation.
+
+- `vertices` are `[x, y]` points on the floor, `z = 0`, in the world frame. Edge `i`
+  runs from `vertices[i]` to `vertices[(i + 1) % n]`, counterclockwise seen from `+z`,
+  so the region is on the left of every edge. There is one edge per vertex. The polygon
+  is simple: no zero-length edge, and no two edges cross or touch except neighbours.
+- Each edge has a unique `name` and a `kind`. A `wall` edge lies on the footprint of the
+  world's wall boxes along its whole length, end to end: the wall boxes, each within the
+  distance tolerance of the edge, together cover it, so an opening wider than twice that
+  tolerance anywhere along it is refused. A `floor-edge` is an open edge of the floor
+  and lies along one side of one floor box: both its ends are within the tolerance of
+  that same side, so an edge that cuts across a corner of the box is refused. Walls and floor edges both bound the trial.
+- Each endpoint segment has a `floor-edge` of the same name that matches its two points:
+  `entrance` and `exit` in a layout 0.1 world, and every traversal's `from` and `finish`
+  in a layout 0.2 world. The region is still declared explicitly and is never derived
+  from segment places.
+- Every pose place is strictly inside the region. Every route point is inside it or on
+  its boundary.
+
+The trial is locked to the region. A runner ends the trial once the robot's base
+position, projected on the floor, is no longer strictly inside it. Reaching an edge
+counts. The edge crossed is the first one the base step meets, and `boundaryCrossing`
+gives it. When the step meets two edges at once, at the vertex they share, the
+exit edge wins: a step that ends on or passes through the vertex shared by the exit and a
+wall is `mission-done`. Otherwise the edge listed first wins. The end word names the edge class only: the scenario's exit edge (its
+`places.exit`, a traversal's `finish`) ends the trial as `mission-done`, and any other
+edge, the entrance included, ends it as `left-world`. The edge name is not recorded
+anywhere else. The observations and video up to the crossing are kept. A world that
+declares no boundaries is untrusted, so its trial is INCONCLUSIVE. That includes every
+world released before revision 0.5.0: a trial in a pre-0.5.0 world without boundaries is
+INCONCLUSIVE, so its scenarios move to a bounded content version. The scenario's own
+time limit stays as the backstop.
+
+Worlds released before this revision keep their bytes and their earlier contract
+revision. A world adopts revision 0.5.0 in a new content version. Publish this catalog
+revision first. Then livingproof-worlds pins it and publishes the bounded content
+versions, and the scenarios move to them.
 
 ## Unsupported features
 
