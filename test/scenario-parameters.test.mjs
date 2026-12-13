@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
 import {
   evaluate, quantizeHalfUpDecimalText, readInputs, referenceErrors, resolve, roundHalfEvenBinary,
   ScenarioParameterError,
 } from '../tooling/scenario-parameters.mjs';
+import { boundaryErrors } from '../tooling/world-layout.mjs';
 
 const SCHEMA = 'specs/scenarios/scenario-parameters.schema.json';
 const HALLWAY = 'specs/scenarios/walk-hallway/';
-const HALLWAY_OPEN = 'test/fixtures/worlds/hallway-open-0.1.0.world.json';
+const HALLWAY_OPEN = 'test/fixtures/worlds/hallway-open-0.2.0.world.json';
 const EXAMPLES = 'specs/robots/examples/unitree-g1/';
 const json = async path => JSON.parse(await readFile(path, 'utf8'));
 const validator = async () =>
@@ -136,6 +139,56 @@ test('rounding matches Python round() on ties, and quantizing rounds half up fro
   assert.equal(quantizeHalfUpDecimalText(-0.0005, 3), -1n);
   assert.equal(quantizeHalfUpDecimalText(1e-7, 3), 0n);
   assert.throws(() => roundHalfEvenBinary(Infinity, 4), isError);
+});
+
+test('walk-hallway pins the released bounded world it loads and ends at its exit floor edge', async () => {
+  const p = await json(HALLWAY + 'parameters.json');
+  const d = await json(HALLWAY + 'description.json');
+  const source = await json(HALLWAY + 'world-source.json');
+  const release = 'test/fixtures/worlds/hallway-open-0.2.0.release.json';
+  const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+  const world = await json(HALLWAY_OPEN);
+  assert.deepEqual(p.world, { id: world.id, content_version: world.content_version });
+  assert.equal(d.world.content_version, world.content_version);
+  assert.equal(source.sha256, digest(HALLWAY_OPEN));
+  assert.equal(source.manifest_sha256, digest(release));
+  assert.equal((await json(release)).files['world.json'], source.sha256);
+  assert.deepEqual(boundaryErrors(world, ['entrance', 'exit']), []);
+  // The exit place must be a floor edge of the world's declared boundaries (livingproof-verifier#73).
+  const exitKind = w => w.boundaries?.edges.find(e => e.name === p.places.exit)?.kind;
+  assert.equal(exitKind(world), 'floor-edge');
+  const walled = structuredClone(world);
+  walled.boundaries.edges.find(e => e.name === p.places.exit).kind = 'wall';
+  assert.notEqual(exitKind(walled), 'floor-edge');
+  assert.notDeepEqual(boundaryErrors(walled, ['entrance', 'exit']), []);
+  const unbounded = structuredClone(world);
+  delete unbounded.boundaries;
+  assert.notEqual(exitKind(unbounded), 'floor-edge');
+});
+
+test('the example manifests name scenario revisions and worlds the catalog holds', async () => {
+  // A reader copying an example gets refs this catalog accepts (#185 N1).
+  for (const name of ['run-manifest-stock.json', 'run-manifest-playground.json']) {
+    const m = await json(EXAMPLES + name);
+    const [id, revision] = m.scenario.split('@');
+    const p = await json('specs/scenarios/' + id + '/parameters.json');
+    assert.equal(revision, p.scenario.revision, name);
+    assert.deepEqual([m.world.id, m.world.version], [p.world.id, p.world.content_version], name);
+  }
+  const sources = [];
+  for (const id of await readdir('specs/scenarios')) {
+    try { sources.push(await json('specs/scenarios/' + id + '/world-source.json')); } catch (e) { if (e.code !== 'ENOENT' && e.code !== 'ENOTDIR') throw e; }
+  }
+  const manifests = 'specs/robots/examples/manifests/';
+  for (const name of await readdir(manifests)) {
+    const worlds = (await json(manifests + name)).assets.filter(a => a.group === 'worlds');
+    assert.ok(worlds.length > 0, name);
+    for (const asset of worlds) {
+      const source = sources.find(s => s.path === asset.path);
+      assert.ok(source, name + ': ' + asset.path + ' is not a world a scenario pins');
+      assert.deepEqual([asset.repository, asset.commit, asset.sha256], [source.repository, source.commit, source.sha256], name);
+    }
+  }
 });
 
 test('inputs read from the example G1 profiles resolve to .value with their units checked', async () => {

@@ -1,5 +1,5 @@
 {
-  "$comment": "Unchanged acceptance conformance cases for walk-corner-left 0.2.0; historical walk-corner acceptance is preserved on the shared corner 0.2.0 forward traversal.",
+  "$comment": "Unchanged acceptance conformance cases for walk-corner-left 0.3.0; historical walk-corner acceptance is preserved on the shared corner 0.3.0 forward traversal.",
   "format": "livingproof-scenario-parameter-cases/0.1",
   "parameters": "parameters.json",
   "cases": [

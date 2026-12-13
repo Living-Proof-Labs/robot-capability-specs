@@ -39,10 +39,10 @@ adapter that [declares the scenario](robots/README.md#scenario-support) drives
 its robot its own way. Each has a machine-readable parameter file in the
 [scenario parameters format](scenarios/scenario-parameters.schema.json).
 
-The active corner identity is `walk-corner-left` 0.2.0. Historical
+The active corner identity is `walk-corner-left` 0.3.0. Historical
 [`walk-corner` 0.1.0](scenarios/walk-corner/README.md) remains frozen for prior
 consumers and evidence; it is not an alias or a support declaration for the new id.
 
-Left and right select opposite traversals of the same `hallway-corner` 0.2.0
+Left and right select opposite traversals of the same `hallway-corner` 0.3.0
 physical fixture. Their acceptance rules match; robot support and results do not
 transfer between scenario identities.

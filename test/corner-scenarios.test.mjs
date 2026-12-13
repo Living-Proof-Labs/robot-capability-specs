@@ -8,10 +8,10 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import {generateMessages} from '@cucumber/gherkin';
 import {IdGenerator, SourceMediaType} from '@cucumber/messages';
 import {resolve, referenceErrors} from '../tooling/scenario-parameters.mjs';
-import {traversalErrors, routeLength, crossesExit} from '../tooling/world-layout.mjs';
+import {traversalErrors, routeLength, crossesExit, boundaryErrors} from '../tooling/world-layout.mjs';
 const json = p => JSON.parse(readFileSync(p,'utf8'));
-const worldPath = 'test/fixtures/worlds/hallway-corner-0.2.0.world.json';
-const manifestPath = 'test/fixtures/worlds/hallway-corner-0.2.0.release.json';
+const worldPath = 'test/fixtures/worlds/hallway-corner-0.3.0.world.json';
+const manifestPath = 'test/fixtures/worlds/hallway-corner-0.3.0.release.json';
 const world = json(worldPath);
 const old = json('specs/scenarios/walk-corner/parameters.json');
 const oldDescription = json('specs/scenarios/walk-corner/description.json');
@@ -21,6 +21,14 @@ const place = (w,n) => w.places.find(p=>p.name===n);
 const schema = name => new Ajv2020({allErrors:true,strict:true,strictRequired:false}).compile(json(`specs/scenarios/scenario-${name}.schema.json`));
 const parameterSchema = schema('parameters'), descriptionSchema = schema('description');
 const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+
+// The scenario's exit is a floor edge of the world's declared boundaries, so crossing it is
+// mission-done and every other edge is left-world (livingproof-verifier#73).
+function assertBoundedExit(parameters, w) {
+  assert.deepEqual(boundaryErrors(w, w.traversals.flatMap(t=>[t.from,t.finish])),[]);
+  const edge=w.boundaries.edges.find(e=>e.name===parameters.places.exit);
+  assert.equal(edge?.kind,'floor-edge');
+}
 
 // Assert the author-selected tuple, not merely that independently named places exist.
 function assertSelection(parameters, w, direction) {
@@ -48,16 +56,12 @@ for (const direction of directions) {
     assert.ok(descriptionSchema(d),JSON.stringify(descriptionSchema.errors));
     assert.deepEqual(p.scenario,d.scenario);
     assert.equal(p.scenario.id,id);
-    assert.equal(p.scenario.revision,direction==='left'?'0.2.0':'0.1.0');
+    assert.equal(p.scenario.revision,direction==='left'?'0.3.0':'0.2.0');
     assert.match(d.mission.title,new RegExp(direction));
     assert.equal(d.world.content_version,world.content_version);
     assert.deepEqual(referenceErrors(p),[]);
     assertSelection(p,world,direction);
     const source=json(dir+'world-source.json');
-    assert.equal(source.tag,'v1.4.0');
-    assert.equal(source.commit,'971b39ee845a18c50da627a7410d22e3b98171f9');
-    assert.equal(source.path,'worlds/hallway-corner/0.2.0/world.json');
-    assert.equal(source.sha256,'f398f2705e630750f7b7ef3035ba4b5aed076de1f417165e58540e973150678e');
     assert.equal(source.sha256,digest(worldPath));
     assert.equal(source.manifest_sha256,digest(manifestPath));
     assert.equal(json(manifestPath).files['world.json'],digest(worldPath));
@@ -102,6 +106,15 @@ for (const direction of directions) {
     const badWorld=structuredClone(world);place(badWorld,p.places.route).points.splice(1,1);
     assert.throws(()=>assertSelection(p,badWorld,direction));
     assert.match(traversalErrors(badWorld).join('\n'),/closer than/);
+  });
+  test(`${id}: the exit is a floor edge of the pinned world's boundaries`,()=>{
+    assertBoundedExit(p,world);
+    const walled=structuredClone(world);
+    walled.boundaries.edges.find(e=>e.name===p.places.exit).kind='wall';
+    assert.throws(()=>assertBoundedExit(p,walled));
+    const unbounded=structuredClone(world);
+    delete unbounded.boundaries;
+    assert.throws(()=>assertBoundedExit(p,unbounded));
   });
   test(`${id}: Gherkin parses and declares support for the exact new identity`,()=>{
     const path=dir+id+'.feature', text=readFileSync(path,'utf8');

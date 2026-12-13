@@ -27,7 +27,7 @@ test('JavaScript and Python give the same results for every parameter and geomet
   const parameters = await json('../specs/scenarios/walk-hallway/parameters.json');
   const cases = await json('../specs/scenarios/walk-hallway/parameter-cases.json');
   const geometry = await json('../specs/scenarios/route-geometry-cases.json');
-  const hallway = await json('../test/fixtures/worlds/hallway-open-0.1.0.world.json');
+  const hallway = await json('../test/fixtures/worlds/hallway-open-0.2.0.world.json');
   const corner = await json('../test/fixtures/worlds/l-shaped.world.json');
   const sample = cases.cases[0].inputs;
   const halfEven = [[0.40625, 4], [0.21875, 4], [2.675, 2], [-0.40625, 4], [27, 4]];
