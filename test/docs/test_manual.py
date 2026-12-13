@@ -210,8 +210,14 @@ def test_no_page_or_search_result_shows_a_commit_sha(output):
     every = ' '.join(shown.values())
     assert [value for value in NOT_COMMITS if value not in every] == []
     # Provenance stays reachable as a link: a SHA in an href is fine.
-    assert '/commit/971b39ee845a18c50da627a7410d22e3b98171f9' in (
+    assert f'/commit/{world_source_commit("walk-corner-left")}' in (
         root / 'specs/scenarios/walk-corner-left/index.html').read_text()
+
+
+def world_source_commit(scenario):
+    """The worlds release commit a scenario records in its world-source.json."""
+    source = json.loads((ROOT / 'specs/scenarios' / scenario / 'world-source.json').read_text())
+    return source['commit']
 
 
 # Authored provenance that #120 moved from visible SHAs into link targets: page -> (repository, commit).
@@ -230,8 +236,9 @@ AUTHORED_COMMIT_LINKS = {
     ],
     'github/PAGES.html': [('robot-capability-specs', '323ebcec62b68633987a2c44f87230639a4cb3c8')],
     'specs/matrix/index.html': [('capability-verifier', 'b5bab777978c81e03f52ab98c082158816a72975')],
-    'specs/scenarios/walk-corner-left/index.html': [('livingproof-worlds', '971b39ee845a18c50da627a7410d22e3b98171f9')],
-    'specs/scenarios/walk-corner-right/index.html': [('livingproof-worlds', '971b39ee845a18c50da627a7410d22e3b98171f9')],
+    'specs/scenarios/walk-hallway/index.html': [('livingproof-worlds', world_source_commit('walk-hallway'))],
+    'specs/scenarios/walk-corner-left/index.html': [('livingproof-worlds', world_source_commit('walk-corner-left'))],
+    'specs/scenarios/walk-corner-right/index.html': [('livingproof-worlds', world_source_commit('walk-corner-right'))],
 }
 
 
