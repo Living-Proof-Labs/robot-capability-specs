@@ -101,3 +101,14 @@ test('a step names the edge it leaves through, and staying inside names none', (
   assert.equal(insideBoundary(CORNER, [0, 2.5, 0]), true);
   assert.equal(insideBoundary(CORNER, [-1.5, 1.5, 0]), false);
 });
+
+test('a step ending on the vertex shared by the exit and a wall names the exit', () => {
+  // [3, -0.75] ends wall-right (listed first) and starts exit.
+  assert.equal(boundaryCrossing(OPEN, [2.9, -0.7, 0.7], [3, -0.75, 0.7], 'exit'), 'exit');
+  // [3, 0.75] ends exit (listed first) and starts wall-left.
+  assert.equal(boundaryCrossing(OPEN, [2.9, 0.7, 0.7], [3, 0.75, 0.7], 'exit'), 'exit');
+  // A step that starts outside, ending on that vertex, also names the exit.
+  assert.equal(boundaryCrossing(OPEN, [3.1, -0.8, 0.7], [3, -0.75, 0.7], 'exit'), 'exit');
+  // Without an exit, the edge listed first wins.
+  assert.equal(boundaryCrossing(OPEN, [2.9, -0.7, 0.7], [3, -0.75, 0.7]), 'wall-right');
+});

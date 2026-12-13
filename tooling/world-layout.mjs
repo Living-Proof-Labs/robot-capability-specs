@@ -248,8 +248,9 @@ export function insideBoundary(world, point) {
 
 // The edge a base step p0 -> p1 leaves the region through, or null while p1 is strictly inside.
 // Reaching an edge counts as crossing it. When the step meets several edges, the first one
-// along the step from p0 is the one crossed; a corner counts for the edge listed first.
-export function boundaryCrossing(world, p0, p1) {
+// along the step from p0 is the one crossed. A step ending on a shared vertex counts for the
+// exit edge when exit (its name) is one of the two, otherwise for the edge listed first.
+export function boundaryCrossing(world, p0, p1, exit = null) {
   if (insideBoundary(world, p1)) return null;
   const a = xy(p0), b = xy(p1), d = sub(b, a);
   let best = null;
@@ -265,13 +266,17 @@ export function boundaryCrossing(world, p0, p1) {
       const s = (w[0] * d[1] - w[1] * d[0]) / denom;
       if (t < -EPS || t > 1 + EPS || s < -EPS || s > 1 + EPS) continue;
     }
-    if (best === null || t < best.t - EPS) best = { t, name: edge.name };
+    // Ties (a step ending on a shared vertex) go to the exit edge, then to the edge listed first.
+    if (best === null || t < best.t - EPS || (t <= best.t + EPS && edge.name === exit && best.name !== exit)) {
+      best = { t: Math.min(t, best === null ? t : best.t), name: edge.name };
+    }
   }
   if (best !== null) return best.name;
   // p0 was already outside: name the edge nearest p1.
   return boundaryEdges(world).reduce((m, edge) => {
     const dist = nearestOnLeg(b, edge.start, edge.end)[0];
-    return m === null || dist < m.dist ? { dist, name: edge.name } : m;
+    return m === null || dist < m.dist - EPS || (dist <= m.dist + EPS && edge.name === exit && m.name !== exit)
+      ? { dist: m === null ? dist : Math.min(dist, m.dist), name: edge.name } : m;
   }, null).name;
 }
 

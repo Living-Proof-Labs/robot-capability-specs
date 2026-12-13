@@ -145,11 +145,15 @@ the floor that a trial is locked to. It must meet
 The trial is locked to the region. A runner ends the trial once the robot's base
 position, projected on the floor, is no longer strictly inside it. Reaching an edge
 counts. The edge crossed is the first one the base step meets, and `boundaryCrossing`
-gives it. The end word names the edge class only: the scenario's exit edge (its
+gives it. When the step meets two edges at once, ending on the vertex they share, the
+exit edge wins: a step that ends on the vertex shared by the exit and a wall is
+`mission-done`. Otherwise the edge listed first wins. The end word names the edge class only: the scenario's exit edge (its
 `places.exit`, a traversal's `finish`) ends the trial as `mission-done`, and any other
 edge, the entrance included, ends it as `left-world`. The edge name is not recorded
 anywhere else. The observations and video up to the crossing are kept. A world that
-declares no boundaries is untrusted, so its trial is INCONCLUSIVE. The scenario's own
+declares no boundaries is untrusted, so its trial is INCONCLUSIVE. That includes every
+world released before revision 0.5.0: a trial in a pre-0.5.0 world without boundaries is
+INCONCLUSIVE, so its scenarios move to a bounded content version. The scenario's own
 time limit stays as the backstop.
 
 Worlds released before this revision keep their bytes and their earlier contract
