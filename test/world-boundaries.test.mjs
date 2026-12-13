@@ -89,6 +89,36 @@ test('a wall edge cutting across open floor is refused', () => {
   assert.ok(boundaryErrors(w, cornerEnds(w)).some(e => e.rule === 'wall-edge-off-wall' && e.subject === 'wall-inner-second'));
 });
 
+test('a wall edge with a small opening in its wall is refused wherever the opening is', () => {
+  // wall-outer-first lies along y = -0.75 from x = -3 to 0.75 on a box spanning x -3 to 0.9.
+  // Nine evenly spaced samples (the old check) land on wall either side of each opening below.
+  const split = (from, to) => {
+    const w = structuredClone(CORNER);
+    const box = w.geometry.find(g => g.name === 'wall-outer-first');
+    const left = { ...structuredClone(box), name: 'wall-outer-first-a', size: [from - -3, box.size[1], box.size[2]], centre: [(-3 + from) / 2, box.centre[1], box.centre[2]] };
+    const right = { ...structuredClone(box), name: 'wall-outer-first-b', size: [0.9 - to, box.size[1], box.size[2]], centre: [(to + 0.9) / 2, box.centre[1], box.centre[2]] };
+    w.geometry = w.geometry.filter(g => g !== box && g.name !== box.name).concat([left, right]);
+    return boundaryErrors(w, cornerEnds(w)).filter(e => e.rule === 'wall-edge-off-wall').map(e => e.subject);
+  };
+  assert.deepEqual(split(-1.95, -1.64), ['wall-outer-first']); // 0.31 m, between samples
+  assert.deepEqual(split(-0.3, 0.01), ['wall-outer-first']);
+  assert.deepEqual(split(-3 + 0.2, -3 + 0.51), ['wall-outer-first']); // next to the start
+  assert.deepEqual(split(0.4, 0.71), ['wall-outer-first']); // next to the end
+  assert.deepEqual(split(-1.0, -1.0 + 0.021), ['wall-outer-first']); // just over twice the tolerance
+  // Boxes that touch or overlap, or leave less than twice the tolerance, still cover the edge.
+  assert.deepEqual(split(-1.0, -1.0), []);
+  assert.deepEqual(split(-1.0, -1.0 + 0.019), []);
+  assert.deepEqual(split(-1.0, -1.2), []);
+});
+
+test('a wall box that stops short of the end of its edge is refused', () => {
+  const w = structuredClone(OPEN);
+  const box = w.geometry.find(g => g.role === 'wall' && g.centre[1] < 0);
+  box.size[0] -= 0.4;
+  box.centre[0] -= 0.2;
+  assert.ok(boundaryErrors(w, OPEN_ENDS).some(e => e.rule === 'wall-edge-off-wall' && e.subject === 'wall-right'));
+});
+
 test('a step names the edge it leaves through, and staying inside names none', () => {
   assert.equal(boundaryCrossing(OPEN, [2.9, 0, 0.7], [2.95, 0.1, 0.7]), null);
   assert.equal(boundaryCrossing(OPEN, [2.99, 0, 0.7], [3.01, 0, 0.7]), 'exit');

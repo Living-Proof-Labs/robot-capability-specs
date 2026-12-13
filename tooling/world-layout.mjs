@@ -223,7 +223,50 @@ export function traversalErrors(world) {
 // Trial boundaries (specs/worlds/README.md, "Trial boundaries", revision 0.5.0).
 // boundaries.vertices are [x, y] floor points. Edge i runs from vertices[i] to vertices[i + 1]
 // (wrapping), counterclockwise seen from +z, so the region is on the left of every edge.
-const BOUNDARY_SAMPLES = 8;
+// A wall edge must lie on wall footprints along its whole length (distance_m tolerance): the
+// parameter intervals where the edge is within tolerance of each wall box must together cover it.
+// An opening wider than twice the tolerance is refused wherever it is; gaps up to
+// COVERAGE_GAP_M are rounding. Distance along an edge to a box is convex, so each interval is
+// found by a ternary search for the nearest point and two bisections.
+const COVERAGE_GAP_M = 1e-6;
+
+function boxDistance(p, box) {
+  const dx = Math.max(Math.abs(p[0] - box.centre[0]) - box.size[0] / 2, 0);
+  const dy = Math.max(Math.abs(p[1] - box.centre[1]) - box.size[1] / 2, 0);
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+// [t0, t1] of the part of edge a-b within tol of box, or null.
+function nearInterval(a, b, box, tol) {
+  const at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const d = t => boxDistance(at(t), box);
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 100; i++) {
+    const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3;
+    if (d(m1) <= d(m2)) hi = m2; else lo = m1;
+  }
+  const best = (lo + hi) / 2;
+  if (d(best) > tol) return null;
+  const edgeEnd = (inside, outside) => {
+    if (d(outside) <= tol) return outside;
+    let i = inside, o = outside;
+    for (let k = 0; k < 100; k++) { const mid = (i + o) / 2; if (d(mid) <= tol) i = mid; else o = mid; }
+    return i;
+  };
+  return [edgeEnd(best, 0), edgeEnd(best, 1)];
+}
+
+// True when walls cover edge a-b end to end.
+function wallCovers(a, b, walls, tol) {
+  const length = len(sub(b, a)), gap = COVERAGE_GAP_M / length;
+  const spans = walls.map(w => nearInterval(a, b, w, tol)).filter(Boolean).sort((p, q) => p[0] - q[0]);
+  let reached = 0;
+  for (const [t0, t1] of spans) {
+    if (t0 > reached + gap) return false;
+    reached = Math.max(reached, t1);
+  }
+  return reached >= 1 - gap;
+}
 
 export function boundaryEdges(world) {
   const vertices = world.boundaries.vertices.map(xy), n = vertices.length;
@@ -312,14 +355,15 @@ export function boundaryErrors(world, endpoints) {
   const places = Object.fromEntries(world.places.map(p => [p.name, p]));
   const floorEdges = new Set();
   for (const edge of boundaryEdges(world)) {
-    const samples = Array.from({ length: BOUNDARY_SAMPLES + 1 }, (_, k) =>
-      [edge.start[0] + ((edge.end[0] - edge.start[0]) * k) / BOUNDARY_SAMPLES, edge.start[1] + ((edge.end[1] - edge.start[1]) * k) / BOUNDARY_SAMPLES]);
     if (edge.kind === 'wall') {
-      if (samples.some(s => Math.min(...walls.map(w => pointToBox(s, w))) > tol)) errors.push({ rule: 'wall-edge-off-wall', subject: edge.name });
+      if (!wallCovers(edge.start, edge.end, walls, tol)) errors.push({ rule: 'wall-edge-off-wall', subject: edge.name });
       continue;
     }
     floorEdges.add(edge.name);
-    if (!floors.some(f => samples.every(s => onBoxBorder(s, f, tol)))) errors.push({ rule: 'floor-edge-off-floor', subject: edge.name });
+    // A floor box is convex: a chord between two points of its border has its midpoint on the
+    // border only when the chord runs along one side, so the ends and the midpoint are exact.
+    const middle = [(edge.start[0] + edge.end[0]) / 2, (edge.start[1] + edge.end[1]) / 2];
+    if (!floors.some(f => [edge.start, middle, edge.end].every(q => onBoxBorder(q, f, tol)))) errors.push({ rule: 'floor-edge-off-floor', subject: edge.name });
     const segment = places[edge.name];
     if (segment?.type === 'segment') {
       const order = (p, q) => p[0] - q[0] || p[1] - q[1];

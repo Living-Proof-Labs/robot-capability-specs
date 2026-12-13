@@ -133,7 +133,9 @@ the floor that a trial is locked to. It must meet
   so the region is on the left of every edge. There is one edge per vertex. The polygon
   is simple: no zero-length edge, and no two edges cross or touch except neighbours.
 - Each edge has a unique `name` and a `kind`. A `wall` edge lies on the footprint of the
-  world's wall boxes along its whole length. A `floor-edge` is an open edge of the floor
+  world's wall boxes along its whole length, end to end: the wall boxes, each within the
+  distance tolerance of the edge, together cover it, so an opening wider than twice that
+  tolerance anywhere along it is refused. A `floor-edge` is an open edge of the floor
   and lies on the border of one floor box. Walls and floor edges both bound the trial.
 - Each endpoint segment has a `floor-edge` of the same name that matches its two points:
   `entrance` and `exit` in a layout 0.1 world, and every traversal's `from` and `finish`
