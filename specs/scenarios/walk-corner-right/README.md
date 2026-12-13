@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Walk around the right corner, scenario 0.1.0
+# Walk around the right corner, scenario 0.2.0
 
 Copyright 2026 Living Proof Labs contributors. [Apache-2.0](../../../LICENSE).
 
@@ -86,7 +86,7 @@ Preconditions, checked before any trial and giving `UNSUPPORTED` when unmet:
 
 ## The world
 
-The scenario runs in `hallway-corner` content version 0.2.0 from
+The scenario runs in `hallway-corner` content version 0.3.0 from
 [livingproof-worlds](https://github.com/Living-Proof-Labs/livingproof-worlds).
 It meets the [world contract](../../worlds/README.md) neutral endpoint traversal rules and
 provides what this scenario needs:
@@ -165,15 +165,15 @@ README stays normative.
 
 ## Shared world and support
 
-`walk-corner-right` revision 0.1.0 uses the same physical world content 0.2.0 as
+`walk-corner-right` revision 0.2.0 uses the same physical world content 0.3.0 as
 [walk-corner-left](../walk-corner-left/README.md). Select the `reverse` traversal:
 `spawn-north`, `route-reverse` and `end-west`, through `corner`. The ordered route
 runs north arm → corner → west arm. Spawn yaw is -90 degrees, facing inward,
 and the finish is crossed westward, along -x. This is forward walking with a
 right turn; it is not backward locomotion, a mirrored world or a new geometry.
 
-The shared release is [livingproof-worlds v1.4.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v1.4.0)
-([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/971b39ee845a18c50da627a7410d22e3b98171f9)).
+The shared release is [livingproof-worlds v2.0.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v2.0.0)
+([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/c8dc39c0855119acb9571772ed76d940c6829729)). It declares the trial boundaries (world contract 0.5.0): this scenario's `end-west` exit is a floor edge of that boundary, so a trial that reaches it ends as `mission-done`, and one that reaches any other edge ends as `left-world`.
 [world-source.json](world-source.json) is identical to the left scenario's
 provenance record. It is authoring provenance, not another run-selection authority.
 The parameter key `exit` selects this traversal's finish segment; do not substitute

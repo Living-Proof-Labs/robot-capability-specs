@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
 import {
   evaluate, quantizeHalfUpDecimalText, readInputs, referenceErrors, resolve, roundHalfEvenBinary,
   ScenarioParameterError,
 } from '../tooling/scenario-parameters.mjs';
+import { boundaryErrors } from '../tooling/world-layout.mjs';
 
 const SCHEMA = 'specs/scenarios/scenario-parameters.schema.json';
 const HALLWAY = 'specs/scenarios/walk-hallway/';
-const HALLWAY_OPEN = 'test/fixtures/worlds/hallway-open-0.1.0.world.json';
+const HALLWAY_OPEN = 'test/fixtures/worlds/hallway-open-0.2.0.world.json';
 const EXAMPLES = 'specs/robots/examples/unitree-g1/';
 const json = async path => JSON.parse(await readFile(path, 'utf8'));
 const validator = async () =>
@@ -136,6 +139,30 @@ test('rounding matches Python round() on ties, and quantizing rounds half up fro
   assert.equal(quantizeHalfUpDecimalText(-0.0005, 3), -1n);
   assert.equal(quantizeHalfUpDecimalText(1e-7, 3), 0n);
   assert.throws(() => roundHalfEvenBinary(Infinity, 4), isError);
+});
+
+test('walk-hallway 0.2.0 pins the released bounded world and ends at its exit floor edge', async () => {
+  const p = await json(HALLWAY + 'parameters.json');
+  const d = await json(HALLWAY + 'description.json');
+  const source = await json(HALLWAY + 'world-source.json');
+  const bytes = path => readFileSync(path);
+  const digest = path => createHash('sha256').update(bytes(path)).digest('hex');
+  assert.deepEqual([p.scenario.revision, d.scenario.revision], ['0.2.0', '0.2.0']);
+  assert.deepEqual([p.world.content_version, d.world.content_version], ['0.2.0', '0.2.0']);
+  assert.deepEqual(
+    [source.repository, source.tag, source.commit, source.path],
+    ['Living-Proof-Labs/livingproof-worlds', 'v2.0.0', 'c8dc39c0855119acb9571772ed76d940c6829729', 'worlds/hallway-open/0.2.0/world.json'],
+  );
+  assert.equal(source.sha256, digest(HALLWAY_OPEN));
+  assert.equal(source.manifest_sha256, digest('test/fixtures/worlds/hallway-open-0.2.0.release.json'));
+  assert.equal((await json('test/fixtures/worlds/hallway-open-0.2.0.release.json')).files['world.json'], source.sha256);
+  const world = await json(HALLWAY_OPEN);
+  assert.deepEqual(boundaryErrors(world, ['entrance', 'exit']), []);
+  const exit = world.boundaries.edges.find(e => e.name === p.places.exit);
+  assert.equal(exit?.kind, 'floor-edge');
+  const walled = structuredClone(world);
+  walled.boundaries.edges.find(e => e.name === p.places.exit).kind = 'wall';
+  assert.notDeepEqual(boundaryErrors(walled, ['entrance', 'exit']), []);
 });
 
 test('inputs read from the example G1 profiles resolve to .value with their units checked', async () => {

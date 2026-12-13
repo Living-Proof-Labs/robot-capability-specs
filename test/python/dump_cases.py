@@ -62,7 +62,7 @@ def main():
         ],
         'route_length': [],
     }
-    hallway = load('test/fixtures/worlds/hallway-open-0.1.0.world.json')
+    hallway = load('test/fixtures/worlds/hallway-open-0.2.0.world.json')
     corner = load('test/fixtures/worlds/l-shaped.world.json')
     out['route_length'] = [
         {'name': 'hallway-open', 'length': route_length(hallway, parameters['places'])},

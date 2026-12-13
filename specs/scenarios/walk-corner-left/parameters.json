@@ -1,13 +1,13 @@
 {
-  "$comment": "Acceptance for walk-corner-left 0.2.0 on hallway-corner 0.2.0, forward traversal from livingproof-worlds v1.4.0. See world-source.json for exact released provenance. Acceptance is unchanged from historical walk-corner 0.1.0.",
+  "$comment": "Acceptance for walk-corner-left 0.3.0 on hallway-corner 0.3.0, forward traversal from livingproof-worlds v2.0.0. See world-source.json for exact released provenance. Acceptance is unchanged from historical walk-corner 0.1.0.",
   "format": "livingproof-scenario-parameters/0.1",
   "scenario": {
     "id": "walk-corner-left",
-    "revision": "0.2.0"
+    "revision": "0.3.0"
   },
   "world": {
     "id": "hallway-corner",
-    "content_version": "0.2.0"
+    "content_version": "0.3.0"
   },
   "places": {
     "start": "spawn-west",

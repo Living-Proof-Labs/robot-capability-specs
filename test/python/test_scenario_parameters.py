@@ -267,13 +267,13 @@ class ScenarioParameterTests(unittest.TestCase):
                         self.assertEqual(got, expected, f'{x0},{y0} -> {x1},{y1}')
 
     def test_route_length_matches_hallway_open_and_the_l_shape(self):
-        hallway = load('test/fixtures/worlds/hallway-open-0.1.0.world.json')
+        hallway = load('test/fixtures/worlds/hallway-open-0.2.0.world.json')
         corner = load('test/fixtures/worlds/l-shaped.world.json')
         self.assertEqual(route_length(hallway, self.params['places']), 5.5)
         self.assertEqual(route_length(corner, {'start': 'spawn-entrance', 'route': 'route-centreline'}), 5.5)
 
     def test_read_inputs_from_the_g1_example(self):
-        world = load('test/fixtures/worlds/hallway-open-0.1.0.world.json')
+        world = load('test/fixtures/worlds/hallway-open-0.2.0.world.json')
         robot = load('specs/robots/examples/unitree-g1/robot.json')
         for name in ('stock', 'playground'):
             configuration = load(f'specs/robots/examples/unitree-g1/configurations/{name}.json')

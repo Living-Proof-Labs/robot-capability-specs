@@ -1,0 +1,9 @@
+{
+  "repository": "Living-Proof-Labs/livingproof-worlds",
+  "tag": "v2.0.0",
+  "commit": "c8dc39c0855119acb9571772ed76d940c6829729",
+  "path": "worlds/hallway-open/0.2.0/world.json",
+  "sha256": "fe8c81dc891c91f5793529eccd4604e18dc3fdd817293416287e133bb8a7db61",
+  "manifest_path": "worlds/hallway-open/0.2.0/release.json",
+  "manifest_sha256": "532eeef5d71c9a140397c3db6f8974a0f9501c7aa078e3969fd471e955fc58b4"
+}

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Walk around the left corner, scenario 0.2.0
+# Walk around the left corner, scenario 0.3.0
 
 Copyright 2026 Living Proof Labs contributors. [Apache-2.0](../../../LICENSE).
 
@@ -86,7 +86,7 @@ Preconditions, checked before any trial and giving `UNSUPPORTED` when unmet:
 
 ## The world
 
-The scenario runs in `hallway-corner` content version 0.2.0 from
+The scenario runs in `hallway-corner` content version 0.3.0 from
 [livingproof-worlds](https://github.com/Living-Proof-Labs/livingproof-worlds).
 It meets the [world contract](../../worlds/README.md) neutral endpoint traversal rules and
 provides what this scenario needs:
@@ -165,15 +165,15 @@ README stays normative.
 
 ## Migration and support
 
-This is the active left identity `walk-corner-left` revision 0.2.0. It replaces
+This is the active left identity `walk-corner-left` revision 0.3.0 (0.2.0 ran in `hallway-corner` 0.2.0, which has no declared boundaries; the earlier catalog releases keep it). It replaces
 `walk-corner` revision 0.1.0 for new definitions, a breaking identity and world
 selection change. The old [scenario source](../walk-corner/README.md) is retained
 unchanged solely for historical consumers and evidence. Do not relabel old runs
 or infer support for the new identity from support for `walk-corner`.
 
-Use `hallway-corner` content 0.2.0 from
-[livingproof-worlds v1.4.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v1.4.0)
-([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/971b39ee845a18c50da627a7410d22e3b98171f9)). Its `forward` traversal binds
+Use `hallway-corner` content 0.3.0 from
+[livingproof-worlds v2.0.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v2.0.0)
+([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/c8dc39c0855119acb9571772ed76d940c6829729)). It declares the trial boundaries (world contract 0.5.0): the scenario's `end-north` exit is a floor edge of that boundary, so a trial that reaches it ends as `mission-done`, and one that reaches any other edge ends as `left-world`. Its `forward` traversal binds
 `spawn-west`, `route-forward` and `end-north`: west arm → corner → north arm.
 The spawn yaw is 0 degrees, facing inward. [world-source.json](world-source.json)
 records the released source and checksums; it is authoring provenance, not an

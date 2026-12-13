@@ -1,9 +1,9 @@
 {
-  "$comment": "Human-readable text for walk-hallway 0.1.0 on hallway-open 0.1.0 (specs #30). Text only; README.md stays normative.",
+  "$comment": "Human-readable text for walk-hallway 0.2.0 on hallway-open 0.2.0 (specs #30). Text only; README.md stays normative.",
   "format": "livingproof-scenario-description/0.1",
   "scenario": {
     "id": "walk-hallway",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "mission": {
     "title": "Walk the hallway",
@@ -31,7 +31,7 @@
   },
   "world": {
     "id": "hallway-open",
-    "content_version": "0.1.0",
+    "content_version": "0.2.0",
     "title": "Open hallway",
     "description": "A straight, empty hallway 1.50 m wide between the walls and 6.00 m long, with 2.50 m-high walls. Nothing else is in it: the test is whether the robot can hold a straight line.",
     "dimensions": {

@@ -1,5 +1,5 @@
 {
-  "$comment": "Acceptance conformance cases for walk-corner-right 0.1.0, identical to walk-corner-left 0.2.0. Both selected traversals of the same physical world have 5.5 m travel.",
+  "$comment": "Acceptance conformance cases for walk-corner-right 0.2.0, identical to walk-corner-left 0.3.0. Both selected traversals of the same physical world have 5.5 m travel.",
   "format": "livingproof-scenario-parameter-cases/0.1",
   "parameters": "parameters.json",
   "cases": [

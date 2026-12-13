@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Walk the open hallway, scenario 0.1.0
+# Walk the open hallway, scenario 0.2.0
 
 Copyright 2026 Living Proof Labs contributors. [Apache-2.0](../../../LICENSE).
 
@@ -102,6 +102,18 @@ Example comparison, **illustrative numbers only, not measured**:
 
 A configuration that falls is a valid `FAIL`, and it is reported.
 
+## The world and its boundaries
+
+Revision 0.2.0 runs in `hallway-open` content version 0.2.0 from
+[livingproof-worlds v2.0.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v2.0.0)
+([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/c8dc39c0855119acb9571772ed76d940c6829729)); [world-source.json](world-source.json) records the
+released source and checksums as authoring provenance, not as a run-selection
+authority. That world declares its trial boundaries (world contract 0.5.0). The scenario's
+`exit` is the world's `exit` floor edge: a trial that reaches it ends as `mission-done`,
+and one that reaches a wall edge or the `entrance` edge ends as `left-world`. The
+geometry, places and acceptance are unchanged from revision 0.1.0, which the earlier
+catalog releases keep with `hallway-open` 0.1.0.
+
 ## Parameter file
 
 [parameters.json](parameters.json) states the acceptance above in the
@@ -114,7 +126,7 @@ writes each limit and precondition as an expression over named inputs.
 
 - **Inputs.** `route_length` is measured along the route from the point on it
   nearest the start pose to the route's last point, the exit reference point:
-  5.5 m in `hallway-open` 0.1.0. A profile value such as `dimensions.width`
+  5.5 m in `hallway-open` 0.2.0. A profile value such as `dimensions.width`
   resolves to its `value`, and its unit must be the declared unit. The robot
   class selects the wall clearance. A missing input, a wrong unit, an unknown
   class or a result that is not finite is a test-system `ERROR`.
