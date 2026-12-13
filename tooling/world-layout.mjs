@@ -218,3 +218,118 @@ export function traversalErrors(world) {
   }
   return errors;
 }
+
+
+// Trial boundaries (specs/worlds/README.md, "Trial boundaries", revision 0.5.0).
+// boundaries.vertices are [x, y] floor points. Edge i runs from vertices[i] to vertices[i + 1]
+// (wrapping), counterclockwise seen from +z, so the region is on the left of every edge.
+const BOUNDARY_SAMPLES = 8;
+
+export function boundaryEdges(world) {
+  const vertices = world.boundaries.vertices.map(xy), n = vertices.length;
+  return world.boundaries.edges.map((edge, i) => ({ ...edge, start: vertices[i], end: vertices[(i + 1) % n] }));
+}
+
+function onPolygon(p, vertices) {
+  return vertices.some((v, i) => nearestOnLeg(xy(p), v, vertices[(i + 1) % vertices.length])[0] <= EPS);
+}
+
+// Strictly inside the region (even-odd rule); a point on an edge is not inside.
+export function insideBoundary(world, point) {
+  const vertices = world.boundaries.vertices.map(xy), p = xy(point);
+  if (onPolygon(p, vertices)) return false;
+  let inside = false;
+  for (let i = 0; i < vertices.length; i++) {
+    const [x0, y0] = vertices[i], [x1, y1] = vertices[(i + 1) % vertices.length];
+    if ((y0 > p[1]) !== (y1 > p[1]) && p[0] < x0 + ((p[1] - y0) * (x1 - x0)) / (y1 - y0)) inside = !inside;
+  }
+  return inside;
+}
+
+// The edge a base step p0 -> p1 leaves the region through, or null while p1 is strictly inside.
+// Reaching an edge counts as crossing it. When the step meets several edges, the first one
+// along the step from p0 is the one crossed; a corner counts for the edge listed first.
+export function boundaryCrossing(world, p0, p1) {
+  if (insideBoundary(world, p1)) return null;
+  const a = xy(p0), b = xy(p1), d = sub(b, a);
+  let best = null;
+  for (const edge of boundaryEdges(world)) {
+    const e = sub(edge.end, edge.start), denom = d[0] * e[1] - d[1] * e[0];
+    let t;
+    if (Math.abs(denom) <= EPS) {
+      if (nearestOnLeg(b, edge.start, edge.end)[0] > EPS) continue;
+      t = 1;
+    } else {
+      const w = sub(edge.start, a);
+      t = (w[0] * e[1] - w[1] * e[0]) / denom;
+      const s = (w[0] * d[1] - w[1] * d[0]) / denom;
+      if (t < -EPS || t > 1 + EPS || s < -EPS || s > 1 + EPS) continue;
+    }
+    if (best === null || t < best.t - EPS) best = { t, name: edge.name };
+  }
+  if (best !== null) return best.name;
+  // p0 was already outside: name the edge nearest p1.
+  return boundaryEdges(world).reduce((m, edge) => {
+    const dist = nearestOnLeg(b, edge.start, edge.end)[0];
+    return m === null || dist < m.dist ? { dist, name: edge.name } : m;
+  }, null).name;
+}
+
+function onBoxBorder(p, box, tol) {
+  const dx = Math.abs(p[0] - box.centre[0]) - box.size[0] / 2;
+  const dy = Math.abs(p[1] - box.centre[1]) - box.size[1] / 2;
+  return dx <= tol && dy <= tol && (Math.abs(dx) <= tol || Math.abs(dy) <= tol);
+}
+
+// Call after world-boundaries.schema.json validation. endpoints names the endpoint segments
+// (entrance and exit, or every traversal's from and finish); each needs its own floor-edge.
+// Returns [{rule, subject}].
+export function boundaryErrors(world, endpoints) {
+  const vertices = world.boundaries.vertices.map(xy), n = vertices.length;
+  const names = world.boundaries.edges.map(e => e.name);
+  if (names.length !== n) return [{ rule: 'edge-count', subject: 'edges' }];
+  if (new Set(names).size !== n) return [{ rule: 'duplicate-name', subject: 'edges' }];
+  if (vertices.some((v, i) => len(sub(vertices[(i + 1) % n], v)) <= EPS)) return [{ rule: 'zero-length-edge', subject: 'vertices' }];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if ((j - i) % n === 1 || (j - i) % n === n - 1) continue;
+      const a = vertices[i], b = vertices[(i + 1) % n], c = vertices[j], d = vertices[(j + 1) % n];
+      if (legsCross(a, b, c, d) || Math.min(nearestOnLeg(a, c, d)[0], nearestOnLeg(c, a, b)[0]) <= EPS) {
+        return [{ rule: 'self-intersecting', subject: names[i] + '/' + names[j] }];
+      }
+    }
+  }
+  let area = 0;
+  for (let i = 0; i < n; i++) area += vertices[i][0] * vertices[(i + 1) % n][1] - vertices[(i + 1) % n][0] * vertices[i][1];
+  if (area <= EPS) return [{ rule: 'not-counterclockwise', subject: 'vertices' }];
+  const errors = [], tol = world.tolerances.distance_m;
+  const walls = world.geometry.filter(g => g.role === 'wall'), floors = world.geometry.filter(g => g.role === 'floor');
+  const places = Object.fromEntries(world.places.map(p => [p.name, p]));
+  const floorEdges = new Set();
+  for (const edge of boundaryEdges(world)) {
+    const samples = Array.from({ length: BOUNDARY_SAMPLES + 1 }, (_, k) =>
+      [edge.start[0] + ((edge.end[0] - edge.start[0]) * k) / BOUNDARY_SAMPLES, edge.start[1] + ((edge.end[1] - edge.start[1]) * k) / BOUNDARY_SAMPLES]);
+    if (edge.kind === 'wall') {
+      if (samples.some(s => Math.min(...walls.map(w => pointToBox(s, w))) > tol)) errors.push({ rule: 'wall-edge-off-wall', subject: edge.name });
+      continue;
+    }
+    floorEdges.add(edge.name);
+    if (!floors.some(f => samples.every(s => onBoxBorder(s, f, tol)))) errors.push({ rule: 'floor-edge-off-floor', subject: edge.name });
+    const segment = places[edge.name];
+    if (segment?.type === 'segment') {
+      const order = (p, q) => p[0] - q[0] || p[1] - q[1];
+      const ends = segment.points.map(xy).sort(order), mine = [edge.start, edge.end].sort(order);
+      if (ends.some((p, k) => len(sub(p, mine[k])) > tol)) errors.push({ rule: 'floor-edge-off-segment', subject: edge.name });
+    }
+  }
+  for (const name of [...new Set(endpoints)].sort()) {
+    if (!floorEdges.has(name)) errors.push({ rule: 'missing-endpoint-edge', subject: name });
+  }
+  for (const p of world.places) {
+    if (p.type === 'pose' && !insideBoundary(world, p.position)) errors.push({ rule: 'spawn-outside', subject: p.name });
+    if (p.type === 'polyline' && !p.points.every(q => insideBoundary(world, q) || onPolygon(q, vertices))) {
+      errors.push({ rule: 'route-outside', subject: p.name });
+    }
+  }
+  return errors;
+}

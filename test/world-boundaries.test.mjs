@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: Apache-2.0
+// Trial boundaries, world contract revision 0.5.0 (livingproof-verifier#73).
+// Errors are asserted by schema keyword and instance path, or by rule code and subject.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { boundaryErrors, boundaryCrossing, insideBoundary, layoutErrors, traversalErrors } from '../tooling/world-layout.mjs';
+
+const json = p => JSON.parse(readFileSync(p, 'utf8'));
+const validate = new Ajv2020({ allErrors: true, strict: true, strictRequired: false })
+  .compile(json('specs/worlds/world-boundaries.schema.json'));
+const OPEN = json('test/fixtures/worlds/hallway-open-bounded.json');
+const CORNER = json('test/fixtures/worlds/hallway-corner-bounded.json');
+const OPEN_ENDS = ['entrance', 'exit'];
+const cornerEnds = w => w.traversals.flatMap(t => [t.from, t.finish]);
+const edge = (w, name) => w.boundaries.edges.find(e => e.name === name);
+const place = (w, name) => w.places.find(p => p.name === name);
+const keywords = w => (validate(w) ? [] : validate.errors.map(e => [e.keyword, e.instancePath]));
+
+test('the bounded open hallway and corner conform to the boundaries contract', () => {
+  for (const [world, ends] of [[OPEN, OPEN_ENDS], [CORNER, cornerEnds(CORNER)]]) {
+    assert.deepEqual(keywords(world), []);
+    assert.deepEqual(boundaryErrors(world, ends), []);
+  }
+  assert.deepEqual(layoutErrors(OPEN, { route: 'passage-centreline' }), []);
+  assert.deepEqual(traversalErrors(CORNER), []);
+});
+
+test('a world without boundaries is refused', () => {
+  const w = structuredClone(OPEN);
+  delete w.boundaries;
+  assert.equal(validate(w), false);
+  assert.deepEqual(validate.errors.map(e => [e.keyword, e.instancePath, e.params.missingProperty]), [['required', '', 'boundaries']]);
+});
+
+const malformed = [
+  [b => { b.edges[0].kind = 'door'; }, 'enum', '/boundaries/edges/0/kind'],
+  [b => { b.edges[0].height = 1; }, 'additionalProperties', '/boundaries/edges/0'],
+  [b => { delete b.edges[0].kind; }, 'required', '/boundaries/edges/0'],
+  [b => { b.edges[0].name = 'Exit'; }, 'pattern', '/boundaries/edges/0/name'],
+  [b => { b.vertices[0].push(0); }, 'maxItems', '/boundaries/vertices/0'],
+  [b => { b.vertices = b.vertices.slice(0, 2); }, 'minItems', '/boundaries/vertices'],
+  [b => { b.ceiling = 2.5; }, 'additionalProperties', '/boundaries'],
+  [b => { delete b.edges; }, 'required', '/boundaries'],
+];
+for (const [change, keyword, path] of malformed) {
+  test('a malformed boundary is refused: ' + keyword + ' at ' + path, () => {
+    const w = structuredClone(OPEN);
+    change(w.boundaries);
+    assert.ok(keywords(w).some(([k, p]) => k === keyword && p === path), JSON.stringify(keywords(w)));
+  });
+}
+
+const shrunk = [[-2.4, -0.75], [3, -0.75], [3, 0.75], [-2.4, 0.75]];
+const inconsistent = [
+  [w => { w.boundaries.vertices.reverse(); }, 'not-counterclockwise', 'vertices'],
+  [w => { w.boundaries.edges.pop(); }, 'edge-count', 'edges'],
+  [w => { edge(w, 'wall-left').name = 'wall-right'; }, 'duplicate-name', 'edges'],
+  [w => { w.boundaries.vertices = [[-3, -0.75], [3, 0.75], [3, -0.75], [-3, 0.75]]; }, 'self-intersecting', 'wall-right/wall-left'],
+  [w => { w.boundaries.vertices[1] = [-3, -0.75]; }, 'zero-length-edge', 'vertices'],
+  [w => { edge(w, 'exit').kind = 'wall'; }, 'wall-edge-off-wall', 'exit'],
+  [w => { edge(w, 'wall-left').kind = 'floor-edge'; }, 'floor-edge-off-floor', 'wall-left'],
+  [w => { edge(w, 'exit').name = 'far-end'; }, 'missing-endpoint-edge', 'exit'],
+  [w => { place(w, 'exit').points = [[3, -0.5, 0], [3, 0.5, 0]]; }, 'floor-edge-off-segment', 'exit'],
+  [w => { w.boundaries.vertices = shrunk; }, 'spawn-outside', 'spawn-entrance'],
+  [w => { w.boundaries.vertices = shrunk; }, 'route-outside', 'passage-centreline'],
+];
+for (const [change, rule, subject] of inconsistent) {
+  test('a boundary inconsistent with the world is refused: ' + rule, () => {
+    const w = structuredClone(OPEN);
+    change(w);
+    assert.ok(boundaryErrors(w, OPEN_ENDS).some(e => e.rule === rule && e.subject === subject), JSON.stringify(boundaryErrors(w, OPEN_ENDS)));
+  });
+}
+
+test('every traversal endpoint needs its own floor-edge', () => {
+  for (const name of ['end-west', 'end-north']) {
+    const w = structuredClone(CORNER);
+    edge(w, name).name = 'opening';
+    assert.ok(boundaryErrors(w, cornerEnds(w)).some(e => e.rule === 'missing-endpoint-edge' && e.subject === name));
+  }
+});
+
+test('a wall edge cutting across open floor is refused', () => {
+  const w = structuredClone(CORNER);
+  w.boundaries.vertices = [[-3, -0.75], [0.75, -0.75], [0.75, 3], [-0.75, 3], [-3, 0.75]];
+  w.boundaries.edges = w.boundaries.edges.filter(e => e.name !== 'wall-inner-first');
+  assert.ok(boundaryErrors(w, cornerEnds(w)).some(e => e.rule === 'wall-edge-off-wall' && e.subject === 'wall-inner-second'));
+});
+
+test('a step names the edge it leaves through, and staying inside names none', () => {
+  assert.equal(boundaryCrossing(OPEN, [2.9, 0, 0.7], [2.95, 0.1, 0.7]), null);
+  assert.equal(boundaryCrossing(OPEN, [2.99, 0, 0.7], [3.01, 0, 0.7]), 'exit');
+  assert.equal(boundaryCrossing(OPEN, [2.99, 0, 0.7], [3, 0, 0.7]), 'exit');
+  assert.equal(boundaryCrossing(OPEN, [-2.99, 0, 0.7], [-3.01, 0, 0.7]), 'entrance');
+  assert.equal(boundaryCrossing(OPEN, [0, 0.74, 0.7], [0, 0.76, 0.7]), 'wall-left');
+  assert.equal(boundaryCrossing(CORNER, [0, 2.99, 0.7], [0, 3.02, 0.7]), 'end-north');
+  assert.equal(boundaryCrossing(CORNER, [-2.99, 0, 0.7], [-3.02, 0, 0.7]), 'end-west');
+  assert.equal(boundaryCrossing(CORNER, [-1, 0.7, 0.7], [-1, 0.8, 0.7]), 'wall-inner-first');
+  assert.equal(insideBoundary(CORNER, [0, 2.5, 0]), true);
+  assert.equal(insideBoundary(CORNER, [-1.5, 1.5, 0]), false);
+});
