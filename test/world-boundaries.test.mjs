@@ -139,6 +139,13 @@ test('a step ending on the vertex shared by the exit and a wall names the exit',
   assert.equal(boundaryCrossing(OPEN, [2.9, 0.7, 0.7], [3, 0.75, 0.7], 'exit'), 'exit');
   // A step that starts outside, ending on that vertex, also names the exit.
   assert.equal(boundaryCrossing(OPEN, [3.1, -0.8, 0.7], [3, -0.75, 0.7], 'exit'), 'exit');
+  // A step passing through the shared vertex on its way out names the exit as well.
+  assert.equal(boundaryCrossing(OPEN, [2.9, -0.7, 0.7], [3.1, -0.8, 0.7], 'exit'), 'exit');
+  assert.equal(boundaryCrossing(OPEN, [2.9, -0.7, 0.7], [3.1, -0.8, 0.7]), 'wall-right');
+  // A step that starts outside and meets no edge names the edge nearest its end; there the
+  // vertex is nearest to both, and the exit (listed after wall-right) wins.
+  assert.equal(boundaryCrossing(OPEN, [3.5, -1.1, 0.7], [3.3, -0.95, 0.7], 'exit'), 'exit');
+  assert.equal(boundaryCrossing(OPEN, [3.5, -1.1, 0.7], [3.3, -0.95, 0.7]), 'wall-right');
   // Without an exit, the edge listed first wins.
   assert.equal(boundaryCrossing(OPEN, [2.9, -0.7, 0.7], [3, -0.75, 0.7]), 'wall-right');
 });
