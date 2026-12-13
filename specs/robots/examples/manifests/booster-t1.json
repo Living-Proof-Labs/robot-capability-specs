@@ -1,5 +1,5 @@
 {
-  "$comment": "Example built from Living-Proof-Labs/livingproof-booster-t1 main @ 6d69ff0: robot.json, verification.lock.json, pins.json and pyproject.toml.",
+  "$comment": "Example built from Living-Proof-Labs/livingproof-booster-t1 main @ 6d69ff0: robot.json, verification.lock.json, pins.json and pyproject.toml. Its worlds entry is moved to hallway-open 0.2.0 from livingproof-worlds v2.0.0 for the bounded walk-hallway 0.2.0 (livingproof-verifier#73).",
   "format": "livingproof-robot-manifest/0.1",
   "robot": "booster-t1",
   "source": {
@@ -289,10 +289,10 @@
     {
       "group": "worlds",
       "repository": "Living-Proof-Labs/livingproof-worlds",
-      "commit": "9b3e7119aa93a3370383227fb30bd39a9dd72b4b",
-      "path": "worlds/hallway-open/0.1.0/world.json",
-      "sha256": "d60bb8aa6a72c8403fb6674cc9d803962c1484bc3e163527988e8c57ccec775c",
-      "bytes": 2380
+      "commit": "c8dc39c0855119acb9571772ed76d940c6829729",
+      "path": "worlds/hallway-open/0.2.0/world.json",
+      "sha256": "fe8c81dc891c91f5793529eccd4604e18dc3fdd817293416287e133bb8a7db61",
+      "bytes": 2684
     },
     {
       "group": "specs",
