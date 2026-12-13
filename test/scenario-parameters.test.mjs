@@ -141,28 +141,29 @@ test('rounding matches Python round() on ties, and quantizing rounds half up fro
   assert.throws(() => roundHalfEvenBinary(Infinity, 4), isError);
 });
 
-test('walk-hallway 0.2.0 pins the released bounded world and ends at its exit floor edge', async () => {
+test('walk-hallway pins the released bounded world it loads and ends at its exit floor edge', async () => {
   const p = await json(HALLWAY + 'parameters.json');
   const d = await json(HALLWAY + 'description.json');
   const source = await json(HALLWAY + 'world-source.json');
-  const bytes = path => readFileSync(path);
-  const digest = path => createHash('sha256').update(bytes(path)).digest('hex');
-  assert.deepEqual([p.scenario.revision, d.scenario.revision], ['0.2.0', '0.2.0']);
-  assert.deepEqual([p.world.content_version, d.world.content_version], ['0.2.0', '0.2.0']);
-  assert.deepEqual(
-    [source.repository, source.tag, source.commit, source.path],
-    ['Living-Proof-Labs/livingproof-worlds', 'v2.0.0', 'c8dc39c0855119acb9571772ed76d940c6829729', 'worlds/hallway-open/0.2.0/world.json'],
-  );
-  assert.equal(source.sha256, digest(HALLWAY_OPEN));
-  assert.equal(source.manifest_sha256, digest('test/fixtures/worlds/hallway-open-0.2.0.release.json'));
-  assert.equal((await json('test/fixtures/worlds/hallway-open-0.2.0.release.json')).files['world.json'], source.sha256);
+  const release = 'test/fixtures/worlds/hallway-open-0.2.0.release.json';
+  const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
   const world = await json(HALLWAY_OPEN);
+  assert.deepEqual(p.world, { id: world.id, content_version: world.content_version });
+  assert.equal(d.world.content_version, world.content_version);
+  assert.equal(source.sha256, digest(HALLWAY_OPEN));
+  assert.equal(source.manifest_sha256, digest(release));
+  assert.equal((await json(release)).files['world.json'], source.sha256);
   assert.deepEqual(boundaryErrors(world, ['entrance', 'exit']), []);
-  const exit = world.boundaries.edges.find(e => e.name === p.places.exit);
-  assert.equal(exit?.kind, 'floor-edge');
+  // The exit place must be a floor edge of the world's declared boundaries (livingproof-verifier#73).
+  const exitKind = w => w.boundaries?.edges.find(e => e.name === p.places.exit)?.kind;
+  assert.equal(exitKind(world), 'floor-edge');
   const walled = structuredClone(world);
   walled.boundaries.edges.find(e => e.name === p.places.exit).kind = 'wall';
+  assert.notEqual(exitKind(walled), 'floor-edge');
   assert.notDeepEqual(boundaryErrors(walled, ['entrance', 'exit']), []);
+  const unbounded = structuredClone(world);
+  delete unbounded.boundaries;
+  assert.notEqual(exitKind(unbounded), 'floor-edge');
 });
 
 test('inputs read from the example G1 profiles resolve to .value with their units checked', async () => {

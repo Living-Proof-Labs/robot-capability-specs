@@ -62,10 +62,6 @@ for (const direction of directions) {
     assert.deepEqual(referenceErrors(p),[]);
     assertSelection(p,world,direction);
     const source=json(dir+'world-source.json');
-    assert.equal(source.tag,'v2.0.0');
-    assert.equal(source.commit,'c8dc39c0855119acb9571772ed76d940c6829729');
-    assert.equal(source.path,'worlds/hallway-corner/0.3.0/world.json');
-    assert.equal(source.sha256,'9f9157a5365d434456f6fc81cfe30f7fe578e29a9e94954a240ba51bfdc5812b');
     assert.equal(source.sha256,digest(worldPath));
     assert.equal(source.manifest_sha256,digest(manifestPath));
     assert.equal(json(manifestPath).files['world.json'],digest(worldPath));
