@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
 import {
   evaluate, quantizeHalfUpDecimalText, readInputs, referenceErrors, resolve, roundHalfEvenBinary,
@@ -164,6 +164,31 @@ test('walk-hallway pins the released bounded world it loads and ends at its exit
   const unbounded = structuredClone(world);
   delete unbounded.boundaries;
   assert.notEqual(exitKind(unbounded), 'floor-edge');
+});
+
+test('the example manifests name scenario revisions and worlds the catalog holds', async () => {
+  // A reader copying an example gets refs this catalog accepts (#185 N1).
+  for (const name of ['run-manifest-stock.json', 'run-manifest-playground.json']) {
+    const m = await json(EXAMPLES + name);
+    const [id, revision] = m.scenario.split('@');
+    const p = await json('specs/scenarios/' + id + '/parameters.json');
+    assert.equal(revision, p.scenario.revision, name);
+    assert.deepEqual([m.world.id, m.world.version], [p.world.id, p.world.content_version], name);
+  }
+  const sources = [];
+  for (const id of await readdir('specs/scenarios')) {
+    try { sources.push(await json('specs/scenarios/' + id + '/world-source.json')); } catch (e) { if (e.code !== 'ENOENT' && e.code !== 'ENOTDIR') throw e; }
+  }
+  const manifests = 'specs/robots/examples/manifests/';
+  for (const name of await readdir(manifests)) {
+    const worlds = (await json(manifests + name)).assets.filter(a => a.group === 'worlds');
+    assert.ok(worlds.length > 0, name);
+    for (const asset of worlds) {
+      const source = sources.find(s => s.path === asset.path);
+      assert.ok(source, name + ': ' + asset.path + ' is not a world a scenario pins');
+      assert.deepEqual([asset.repository, asset.commit, asset.sha256], [source.repository, source.commit, source.sha256], name);
+    }
+  }
 });
 
 test('inputs read from the example G1 profiles resolve to .value with their units checked', async () => {
