@@ -136,7 +136,8 @@ the floor that a trial is locked to. It must meet
   world's wall boxes along its whole length, end to end: the wall boxes, each within the
   distance tolerance of the edge, together cover it, so an opening wider than twice that
   tolerance anywhere along it is refused. A `floor-edge` is an open edge of the floor
-  and lies on the border of one floor box. Walls and floor edges both bound the trial.
+  and lies along one side of one floor box: both its ends are within the tolerance of
+  that same side, so an edge that cuts across a corner of the box is refused. Walls and floor edges both bound the trial.
 - Each endpoint segment has a `floor-edge` of the same name that matches its two points:
   `entrance` and `exit` in a layout 0.1 world, and every traversal's `from` and `finish`
   in a layout 0.2 world. The region is still declared explicitly and is never derived

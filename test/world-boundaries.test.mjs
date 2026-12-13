@@ -111,6 +111,24 @@ test('a wall edge with a small opening in its wall is refused wherever the openi
   assert.deepEqual(split(-1.0, -1.2), []);
 });
 
+test('a floor edge that cuts a corner of its floor box is refused', () => {
+  // The floor box spans x -3..3, y -0.9..0.9. The exit is moved to run from the y = -0.9 side to
+  // the x = 3 side, cutting the corner at (3, -0.9).
+  const floorErrors = (start, end) => {
+    const w = structuredClone(OPEN);
+    w.boundaries.vertices[1] = start;
+    w.boundaries.vertices[2] = end;
+    return boundaryErrors(w, OPEN_ENDS).filter(e => e.rule === 'floor-edge-off-floor').map(e => e.subject);
+  };
+  assert.deepEqual(floorErrors([2.982, -0.9], [3, -0.882]), ['exit']); // middle within tolerance of both sides
+  assert.deepEqual(floorErrors([2.98, -0.9], [3, -0.88]), ['exit']);
+  assert.deepEqual(floorErrors([2.5, -0.9], [3, -0.4]), ['exit']);
+  // Along one side, out to the corner, or up to the tolerance off the side line, is accepted.
+  assert.deepEqual(floorErrors([3, -0.9], [3, 0.75]), []);
+  assert.deepEqual(floorErrors([3.009, -0.75], [2.991, 0.75]), []);
+  assert.deepEqual(floorErrors([3.011, -0.75], [3, 0.75]), ['exit']);
+});
+
 test('a wall box that stops short of the end of its edge is refused', () => {
   const w = structuredClone(OPEN);
   const box = w.geometry.find(g => g.role === 'wall' && g.centre[1] < 0);

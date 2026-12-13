@@ -329,6 +329,17 @@ function onBoxBorder(p, box, tol) {
   return dx <= tol && dy <= tol && (Math.abs(dx) <= tol || Math.abs(dy) <= tol);
 }
 
+// Both ends of a-b on the border of box and within tol of the same side line. The band around
+// one side is convex, so the whole edge then lies on that side; an edge that cuts a corner
+// (one end on each of two sides) is refused however short the cut is.
+function onOneSide(a, b, box, tol) {
+  if (!onBoxBorder(a, box, tol) || !onBoxBorder(b, box, tol)) return false;
+  return [[0, 1], [0, -1], [1, 1], [1, -1]].some(([k, s]) => {
+    const side = box.centre[k] + (s * box.size[k]) / 2;
+    return Math.abs(a[k] - side) <= tol && Math.abs(b[k] - side) <= tol;
+  });
+}
+
 // Call after world-boundaries.schema.json validation. endpoints names the endpoint segments
 // (entrance and exit, or every traversal's from and finish); each needs its own floor-edge.
 // Returns [{rule, subject}].
@@ -360,10 +371,7 @@ export function boundaryErrors(world, endpoints) {
       continue;
     }
     floorEdges.add(edge.name);
-    // A floor box is convex: a chord between two points of its border has its midpoint on the
-    // border only when the chord runs along one side, so the ends and the midpoint are exact.
-    const middle = [(edge.start[0] + edge.end[0]) / 2, (edge.start[1] + edge.end[1]) / 2];
-    if (!floors.some(f => [edge.start, middle, edge.end].every(q => onBoxBorder(q, f, tol)))) errors.push({ rule: 'floor-edge-off-floor', subject: edge.name });
+    if (!floors.some(f => onOneSide(edge.start, edge.end, f, tol))) errors.push({ rule: 'floor-edge-off-floor', subject: edge.name });
     const segment = places[edge.name];
     if (segment?.type === 'segment') {
       const order = (p, q) => p[0] - q[0] || p[1] - q[1];
