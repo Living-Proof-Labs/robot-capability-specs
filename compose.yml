@@ -16,7 +16,7 @@ services:
   # (tools/in-image.sh). The Node catalog validation and the manual stay in the "tooling"
   # image above. Renovate keeps this pin on the latest released image.
   packaging:
-    image: ghcr.io/living-proof-labs/livingproof:13.0.2-development@sha256:f719f1d204ebf1998c4c37cc10d3e843e661baed7af6c994e2a17f6848e48e66
+    image: ghcr.io/living-proof-labs/livingproof:16.0.1-development@sha256:55c5e6f776cddebd66cce9fae5af7d3d7cd613050a716f1ea03f6162d580b697
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     working_dir: /workspace/specs
     environment:
