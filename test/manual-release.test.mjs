@@ -32,7 +32,8 @@ test('PR and release callers share the verified manual while previews and exampl
   assert.equal(release.jobs['manual-release'].uses, './.github/workflows/verify.yml');
   assert.equal(release.jobs['deploy-manual'].with.run_attempt, '${{ github.run_attempt }}');
   assert.deepEqual(Object.keys(pages.on), ['workflow_call']);
-  assert.equal(pages.jobs.deploy.steps.at(-1).with.artifact_name, 'github-pages-${{ inputs.run_attempt }}');
+  assert.ok(pages.jobs.deploy.steps.some(s => s.with?.name === 'github-pages-${{ inputs.run_attempt }}'));
+  assert.match(pages.jobs.deploy.steps.at(-1).uses, /^actions\/deploy-pages@/);
 });
 
 test('a real Pages tar rejects wrong version, source, run, attempt, dirty data, and changed bytes', t => {

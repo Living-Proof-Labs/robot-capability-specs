@@ -350,6 +350,7 @@ test("repository workflows authenticate every main-freshness read", () => {
     pages: "write",
     "id-token": "write",
     contents: "read",
+    actions: "read",
   });
   const steps = extractSteps(job.lines);
   const guardStep = steps.find(step => runScript(step).includes(FRESHNESS));
