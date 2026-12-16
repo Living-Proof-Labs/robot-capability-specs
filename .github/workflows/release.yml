@@ -19,7 +19,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     permissions:
       contents: read
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.3
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.11
     with:
       replay-tag: ${{ inputs.release_tag }}
 
@@ -46,7 +46,7 @@ jobs:
     # The released shared Living Proof development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.0.2-development@sha256:1a9924834f07252990ab6dd1b8dcb558550e2e52c04ea41fc3635058df49c8d8
+      image: ghcr.io/living-proof-labs/livingproof:17.0.15-development@sha256:36d30513f688da614da2586e76846e1636caf6f1babc68a812e6990c98839275
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
@@ -85,7 +85,7 @@ jobs:
       (vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true')
     permissions:
       contents: write
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.3
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.11
     with:
       draft-release: true
 
@@ -104,7 +104,7 @@ jobs:
     # The released shared Living Proof development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.0.2-development@sha256:1a9924834f07252990ab6dd1b8dcb558550e2e52c04ea41fc3635058df49c8d8
+      image: ghcr.io/living-proof-labs/livingproof:17.0.15-development@sha256:36d30513f688da614da2586e76846e1636caf6f1babc68a812e6990c98839275
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
@@ -263,7 +263,7 @@ jobs:
       group: specs-pypi-queue-${{ github.sha }}
       cancel-in-progress: false
     steps:
-      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@5aa1bb9fed6832865728f2cb8bdd2824d6df99c9 # v1.3.1
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@946a45b414397b924e951437ca429f0a992a8acf # v1.3.2
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           source-sha: ${{ github.sha }}
