@@ -126,7 +126,13 @@ def build():
         or not all(re.fullmatch(number, item) for item in (run_id, run_attempt))
     ):
         raise ValueError('A versioned manual requires its exact version, workflow run and attempt')
-    build_info = {'version': version, 'revision': head, 'dirty': dirty,
+    edition = (
+        'release'
+        if re.fullmatch(stable, version)
+        else ('development' if version == 'development' else 'preview')
+    )
+    build_info = {'version': version, 'edition': edition, 'revision': head,
+                  'source_commit': head, 'dirty': dirty,
                   'generator': 'zensical==0.0.73', 'sources': manifest, 'docs_brand': brand}
     if version != 'development':
         build_info.update(run_id=run_id, run_attempt=run_attempt)
