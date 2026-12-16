@@ -158,6 +158,14 @@ jobs:
           path: artifacts/
           retention-days: 14
           if-no-files-found: error
+      - name: Upload PR preview artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: repository-manual-preview-${{ github.event.pull_request.number }}
+          path: artifacts/manual/html
+          retention-days: 14
+          if-no-files-found: error
 
       - name: Confirm complete result publication
         if: ${{ !cancelled() }}
