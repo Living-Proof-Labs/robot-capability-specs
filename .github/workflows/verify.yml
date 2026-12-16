@@ -111,9 +111,9 @@ jobs:
         id: pages_artifact
         if: env.MANUAL_VERSION != ''
         with:
-          name: github-pages-${{ github.run_attempt }}
+          name: ${{ inputs.delivery && format('github-pages-v{0}-{1}-{2}-{3}', env.MANUAL_VERSION, env.MANUAL_COMMIT, env.MANUAL_RUN_ID, env.MANUAL_RUN_ATTEMPT) || format('github-pages-{0}', github.run_attempt) }}
           path: ${{ runner.temp }}/artifact.tar
-          retention-days: 1
+          retention-days: 90
           if-no-files-found: error
       # The released shared Living Proof image (compose.yml) builds the package and installs each
       # archive in a fresh environment, as the release and receiver do. The Node catalog
@@ -158,12 +158,15 @@ jobs:
           path: artifacts/
           retention-days: 14
           if-no-files-found: error
+      - name: Archive PR preview artifact
+        if: github.event_name == 'pull_request'
+        run: tar --dereference --hard-dereference -C artifacts/manual/html -cf "$RUNNER_TEMP/pr-preview.tar" .
       - name: Upload PR preview artifact
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: repository-manual-preview-${{ github.event.pull_request.number }}
-          path: artifacts/manual/html
+          name: pr-preview-site
+          path: ${{ runner.temp }}/pr-preview.tar
           retention-days: 14
           if-no-files-found: error
 

@@ -100,3 +100,29 @@ test('deployment guard peels an annotated tag and rejects wrong tags, drafts, an
     run({}, { ...live, published_at: null }), run({}, { ...live, tag_name: 'v3.1.11' }),
   ]) assert.notEqual(failure.status, 0);
 });
+
+test('PR preview and release bundle restore contracts agree with publish-pr-previews v2.4.1', () => {
+  const verifyText = readFileSync(new URL('../.github/workflows/verify.yml', import.meta.url), 'utf8');
+  const pagesText = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
+  const previewsText = readFileSync(new URL('../.github/workflows/manual-previews.yml', import.meta.url), 'utf8');
+  const manualPy = readFileSync(new URL('../tooling/manual.py', import.meta.url), 'utf8');
+
+  assert.match(manualPy, /'edition': edition/);
+  assert.match(manualPy, /'source_commit': head/);
+  assert.match(verifyText, /name: pr-preview-site/);
+  assert.match(verifyText, /pr-preview\.tar/);
+  assert.match(verifyText, /github-pages-v\{0\}-\{1\}-\{2\}-\{3\}/);
+  assert.match(verifyText, /retention-days: 90/);
+
+  assert.match(pagesText, /publish-pr-previews@e242d29088af7929955361d6ac57ba33aa2de589 # v2\.4\.1/);
+  assert.match(pagesText, /preview-workflow: verify\.yml/);
+  assert.match(pagesText, /steps\.assemble\.outputs\.published == 'true'/);
+
+  assert.match(previewsText, /- Verify/);
+  assert.match(previewsText, /resolve-latest-release@e242d29088af7929955361d6ac57ba33aa2de589 # v2\.4\.1/);
+  assert.match(previewsText, /publish-pr-previews@e242d29088af7929955361d6ac57ba33aa2de589 # v2\.4\.1/);
+  assert.match(previewsText, /preview-workflow: verify\.yml/);
+  assert.match(previewsText, /release-workflow: release\.yml/);
+  assert.match(previewsText, /allow-missing-release-bundle: 'true'/);
+  assert.match(previewsText, /steps\.assemble\.outputs\.published == 'true'/);
+});
