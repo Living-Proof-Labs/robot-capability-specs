@@ -46,7 +46,7 @@ jobs:
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
     permissions:
       contents: read
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.14
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.17
   verify:
     needs: version
     if: >-
@@ -95,7 +95,7 @@ jobs:
           test "$MANUAL_RUN_ATTEMPT" = "$GITHUB_RUN_ATTEMPT"
           test -z "$(git status --porcelain --untracked-files=all)"
       - name: Stage shared docs theme
-        uses: Living-Proof-Labs/living-proof-labs.github.io@66e94a1c7d6c0baef0d7e52b4ec2034412286531 # v2.4.0
+        uses: Living-Proof-Labs/living-proof-labs.github.io@487c01395e1c029f82fd1b4fd9d12642006730e0 # v2.4.4
         with:
           destination: artifacts/manual/brand.css
       - run: task -t Taskfile.runtime.yml verify
