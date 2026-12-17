@@ -33,7 +33,7 @@ test('PR and release callers share the verified manual while previews and exampl
   assert.equal(release.jobs['deploy-manual'].with.run_attempt, '${{ github.run_attempt }}');
   assert.deepEqual(Object.keys(pages.on), ['workflow_call']);
   assert.ok(pages.jobs.deploy.steps.some(s => s.with?.['artifact-ids'] === '${{ inputs.artifact_id }}'));
-  assert.match(pages.jobs.deploy.steps.at(-1).uses, /^actions\/deploy-pages@/);
+  assert.match(pages.jobs.deploy.steps.at(-1).uses, /^Living-Proof-Labs\/living-proof-labs\.github\.io\/\.github\/actions\/deploy-pages@/);
 });
 
 test('a real Pages tar rejects wrong version, source, run, attempt, dirty data, and changed bytes', t => {
