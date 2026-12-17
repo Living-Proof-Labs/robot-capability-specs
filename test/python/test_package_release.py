@@ -198,12 +198,12 @@ class PackageReleaseTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         venv = Path(temporary.name) / "venv"
-        subprocess.check_call([sys.executable, "-m", "venv", str(venv)])
+        subprocess.check_call(["uv", "--no-config", "venv", "--python", sys.executable, "--no-python-downloads", str(venv)])
         env = os.environ.copy()
         env.pop("LIVINGPROOF_PACKAGE_VERSION", None)
         python = venv / "bin" / "python"
         subprocess.check_call([
-            str(python), "-m", "pip", "install", "--disable-pip-version-check",
+            "uv", "--no-config", "--no-cache", "pip", "install", "--python", str(python),
             str(self.root / "python"),
         ], env=env)
         installed = subprocess.check_output(

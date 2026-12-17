@@ -43,10 +43,10 @@ jobs:
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       (vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true')
     runs-on: ubuntu-latest
-    # The released shared Living Proof development image supplies Python, git and uv, not the
+    # The released shared browser-development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.0.15-development@sha256:36d30513f688da614da2586e76846e1636caf6f1babc68a812e6990c98839275
+      image: ghcr.io/living-proof-labs/browser-development:1.0.0@sha256:aa708cf799bdf204b32305d888f8880992f13428ea51bdca03fa06126070ccb4
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
@@ -101,10 +101,10 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-24.04
-    # The released shared Living Proof development image supplies Python, git and uv, not the
+    # The released shared browser-development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/livingproof:17.0.15-development@sha256:36d30513f688da614da2586e76846e1636caf6f1babc68a812e6990c98839275
+      image: ghcr.io/living-proof-labs/browser-development:1.0.0@sha256:aa708cf799bdf204b32305d888f8880992f13428ea51bdca03fa06126070ccb4
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.

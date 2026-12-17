@@ -74,10 +74,10 @@ def _sdist_version(path):
 def _install_version(artifact, env, catalog):
     with tempfile.TemporaryDirectory(prefix="package-install-") as temporary:
         venv = Path(temporary) / "venv"
-        _run([sys.executable, "-m", "venv", str(venv)])
+        _run(["uv", "--no-config", "venv", "--python", sys.executable, "--no-python-downloads", str(venv)], env=env)
         python = venv / "bin" / "python"
         _run([
-            str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-deps", str(artifact),
+            "uv", "--no-config", "--no-cache", "pip", "install", "--python", str(python), "--no-deps", str(artifact),
         ], env=env)
         probe = (
             "import importlib.metadata as metadata\n"
@@ -105,14 +105,11 @@ def built_versions(root, env, *, output=None, expected_version=None):
         clone = tmp / "src"
         _run(["git", "-c", "safe.directory=*", "clone", "--quiet", str(root), str(clone)])
         venv = tmp / "venv"
-        _run([sys.executable, "-m", "venv", str(venv)])
-        python = venv / "bin" / "python"
         dist = tmp / "dist"
         dist.mkdir()
         build_env = _build_env(env)
-        _run([str(python), "-m", "pip", "install", "--disable-pip-version-check", BUILD_FRONTEND], env=build_env)
         _run([
-            str(python), "-m", "build", "--sdist", "--wheel", "--outdir", str(dist), str(clone / "python"),
+            "uv", "--no-config", "build", "--sdist", "--wheel", "--out-dir", str(dist), str(clone / "python"),
         ], env=build_env)
         wheels = sorted(dist.glob("*.whl"))
         sdists = sorted(dist.glob("*.tar.gz"))
@@ -144,7 +141,9 @@ def built_versions(root, env, *, output=None, expected_version=None):
                 name, = (item for item in archive.getnames() if item.count("/") == 1 and item.endswith("/LICENSE"))
                 if archive.extractfile(name).read() != license_bytes:
                     raise ValueError("Source distribution Apache license differs from source")
-            _run([str(python), "-m", "pip", "install", "--disable-pip-version-check", PACKAGE_CHECKER], env=build_env)
+            _run(["uv", "--no-config", "venv", "--python", sys.executable, "--no-python-downloads", str(venv)], env=build_env)
+            python = venv / "bin" / "python"
+            _run(["uv", "--no-config", "--no-cache", "pip", "install", "--python", str(python), PACKAGE_CHECKER], env=build_env)
             _run([str(python), "-m", "twine", "check", "--strict", str(wheel), str(sdist)], env=build_env)
             output = Path(output)
             output.mkdir()

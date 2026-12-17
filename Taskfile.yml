@@ -3,43 +3,44 @@
 version: '3'
 tasks:
   setup:
-    desc: Build the locked tooling image
+    desc: Pull the locked browser-development image and install dependencies
     cmds:
       - mkdir -p artifacts
-      - docker compose build tooling
+      - docker compose pull browser-development
+      - docker compose run --rm browser-development task -t Taskfile.runtime.yml setup
   check:
     desc: Check source syntax and whitespace in Docker
     cmds:
       - mkdir -p artifacts
-      - docker compose run --build --rm tooling check
+      - docker compose run --rm browser-development task -t Taskfile.runtime.yml check
   test:
     desc: Run catalog tests in Docker
     cmds:
       - mkdir -p artifacts
-      - docker compose run --build --rm tooling test
+      - docker compose run --rm browser-development task -t Taskfile.runtime.yml test
   validate:manifests:
     desc: Validate robot manifests against the schema in Docker
     cmds:
       - mkdir -p artifacts
-      - docker compose run --build --rm tooling validate:manifests -- {{.CLI_ARGS}}
+      - docker compose run --rm browser-development task -t Taskfile.runtime.yml validate:manifests -- {{.CLI_ARGS}}
   verify:
     desc: Check catalog and rendered manual in Docker
     cmds:
       - mkdir -p artifacts
-      - docker compose run --build --rm tooling verify
+      - docker compose run --rm browser-development task -t Taskfile.runtime.yml verify
   preview:
     desc: Record source preview identity in Docker
     cmds:
       - mkdir -p artifacts
-      - docker compose run --build --rm tooling preview
+      - docker compose run --rm browser-development task -t Taskfile.runtime.yml preview
 
   docs:
     desc: Build the manual in Docker
     cmds:
       - mkdir -p artifacts
-      - docker compose run --build --rm tooling docs
+      - docker compose run --rm browser-development task -t Taskfile.runtime.yml docs
   test:docs:
     desc: Build and test the manual in Docker
     cmds:
       - mkdir -p artifacts
-      - docker compose run --build --rm tooling test:docs
+      - docker compose run --rm browser-development task -t Taskfile.runtime.yml test:docs

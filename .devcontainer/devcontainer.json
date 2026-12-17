@@ -1,6 +1,6 @@
 {
   "name": "Capability catalog tooling",
-  "build": {"dockerfile": "../Dockerfile", "context": ".."},
+  "image": "ghcr.io/living-proof-labs/browser-development:1.0.0@sha256:aa708cf799bdf204b32305d888f8880992f13428ea51bdca03fa06126070ccb4",
   "overrideCommand": true,
   "postCreateCommand": "task -t Taskfile.runtime.yml setup"
 }

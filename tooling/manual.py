@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -161,7 +162,8 @@ def build():
               + identity + ' · <a href="https://github.com/Living-Proof-Labs/robot-capability-specs/releases">Catalog releases</a>')
     config += '\ndocs_dir: source\nsite_dir: html\ncopyright: ' + json.dumps(footer) + '\n'
     (OUT / 'zensical.yml').write_text(config)
-    subprocess.run(['zensical', 'build', '--clean', '--config-file', 'zensical.yml'], cwd=OUT, check=True)
+    zensical = Path(sys.executable).with_name('zensical')
+    subprocess.run([str(zensical if zensical.exists() else 'zensical'), 'build', '--clean', '--config-file', 'zensical.yml'], cwd=OUT, check=True)
 
 if __name__ == '__main__':
     build()
