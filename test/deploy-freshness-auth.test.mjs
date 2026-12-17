@@ -361,7 +361,8 @@ test("repository workflows authenticate every main-freshness read", () => {
   assert.match(runScript(guardStep), /git\/ref\/heads\/main/);
   assert.doesNotMatch(runScript(guardStep), /urlopen\s*\(\s*url\b/);
   const deploy = steps.at(-1).join("\n");
-  assert.match(deploy, /actions\/deploy-pages@/);
+  assert.match(deploy, /Living-Proof-Labs\/living-proof-labs\.github\.io\/\.github\/actions\/deploy-pages@/);
+  assert.doesNotMatch(deploy, /uses:\s*actions\/deploy-pages@/);
   assert.match(deploy, /if: steps\.freshness\.outputs\.current == 'true'/);
 });
 
