@@ -33,10 +33,10 @@ evidence integrity describes retained bytes; assessments describe capability
 observations. None substitutes for another. Keep every coordinate separate and
 never derive a single overall capability grade from this matrix.
 
-The accompanying Gherkin is explanatory and parser-tested here. Actual execution,
-portable records and expectation tests are available in
+The accompanying Gherkin is explanatory and parser-tested here. The historical
+execution, portable records, and expectation tests are preserved in the
+archived
 [capability-verifier v1.2.0](https://github.com/Living-Proof-Labs/capability-verifier/tree/v1.2.0),
 released from [its release commit](https://github.com/Living-Proof-Labs/capability-verifier/commit/b5bab777978c81e03f52ab98c082158816a72975).
-Run `task matrix` and `task matrix:report` from that released checkout.
-The temporary feature-branch exception has ended; the adapter and all its matrix
-inputs use published version tags.
+That release used published version tags for the adapter and matrix inputs. It
+is provenance for this example, not a supported checkout to run today.
