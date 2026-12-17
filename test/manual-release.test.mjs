@@ -21,10 +21,10 @@ test('PR and release callers share the verified manual while previews and exampl
   const jobs = verify.jobs;
   assert.match(jobs.version.if, /pull_request.*main/);
   assert.deepEqual(jobs.version.permissions, { contents: 'read' });
-  assert.ok(jobs.verify.steps.some(s => s.run === 'task validate:manifests'));
-  assert.ok(jobs.verify.steps.some(s => s.run === 'task preview'));
+  assert.ok(jobs.verify.steps.some(s => s.run === 'task -t Taskfile.runtime.yml validate:manifests'));
+  assert.ok(jobs.verify.steps.some(s => s.run === 'task -t Taskfile.runtime.yml preview'));
   assert.ok(jobs.verify.steps.some(s => s.with?.path === 'artifacts/preview.json'));
-  assert.ok(jobs.verify.steps.some(s => s.run === 'task verify'));
+  assert.ok(jobs.verify.steps.some(s => s.run === 'task -t Taskfile.runtime.yml verify'));
   assert.match(jobs['artifact-readback'].if, /needs.verify.result == 'success'/);
   assert.deepEqual(jobs['artifact-readback'].permissions, { contents: 'read' });
   // Release-first (#125): the release is gated by verification, not a sealed forecast manual.

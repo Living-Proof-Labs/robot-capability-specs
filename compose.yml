@@ -1,32 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
 services:
-  tooling:
-    build:
-      context: .
-      secrets:
-        - ca
+  browser-development:
+    image: ghcr.io/living-proof-labs/browser-development:1.0.0@sha256:aa708cf799bdf204b32305d888f8880992f13428ea51bdca03fa06126070ccb4
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    working_dir: /workspace/specs
     environment:
+      HOME: /tmp/home
+      UV_CACHE_DIR: /tmp/specs-uv-cache
+      UV_PYTHON_DOWNLOADS: never
       MANUAL_VERSION: "${MANUAL_VERSION:-}"
       MANUAL_RUN_ID: "${MANUAL_RUN_ID:-}"
       MANUAL_RUN_ATTEMPT: "${MANUAL_RUN_ATTEMPT:-}"
       PR_TITLE: "${PR_TITLE:-chore: branch preview}"
     volumes:
-      - ./artifacts:/work/artifacts
-  # The released shared Living Proof development image builds and checks the Python package
-  # (tools/in-image.sh). The Node catalog validation and the manual stay in the "tooling"
-  # image above. Renovate keeps this pin on the latest released image.
-  packaging:
-    image: ghcr.io/living-proof-labs/livingproof:17.0.15-development@sha256:36d30513f688da614da2586e76846e1636caf6f1babc68a812e6990c98839275
-    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
-    working_dir: /workspace/specs
-    environment:
-      HOME: /tmp/home
-      UV_CACHE_DIR: /tmp/specs-packaging-uv-cache
-      UV_PYTHON_DOWNLOADS: never
-      UV_PROJECT_ENVIRONMENT: /tmp/specs-packaging-venv
-    volumes:
       - .:/workspace/specs
     init: true
-secrets:
-  ca:
-    file: ${HOST_BUILD_CA_FILE:-./tools/empty-ca.pem}
