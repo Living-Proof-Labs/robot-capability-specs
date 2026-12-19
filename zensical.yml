@@ -56,6 +56,8 @@ nav:
           - Walk the straight hallway, turn around, and return examples: specs/scenarios/walk-hallway-turn-return/walk-hallway-turn-return.feature.md
           - Walk the straight hallway and return backward scenario: specs/scenarios/walk-hallway-backward-return/index.md
           - Walk the straight hallway and return backward examples: specs/scenarios/walk-hallway-backward-return/walk-hallway-backward-return.feature.md
+          - Walk around the corner hallway, turn around, and return scenario: specs/scenarios/walk-corner-turn-return/index.md
+          - Walk around the corner hallway, turn around, and return examples: specs/scenarios/walk-corner-turn-return/walk-corner-turn-return.feature.md
           - Compatibility matrix: specs/matrix/index.md
           - Matrix examples: specs/matrix/reference.feature.md
       - Tasks: tasks.md
