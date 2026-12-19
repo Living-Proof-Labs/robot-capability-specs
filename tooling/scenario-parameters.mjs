@@ -250,7 +250,7 @@ export function referenceErrors(params) {
       if (phase.region !== undefined && (typeof phase.region !== 'string' || !Object.hasOwn(regionMap, phase.region))) {
         errors.push(`phases[${index}].region names no region: ${phase.region}`);
       }
-      for (const key of ['tolerance_limit', 'fraction_limit', 'deadband_limit']) {
+      for (const key of ['tolerance_limit', 'fraction_limit', 'deadband_limit', 'heading_tolerance_limit']) {
         if (phase[key] !== undefined && (typeof phase[key] !== 'string' || !Object.hasOwn(limits, phase[key]))) {
           errors.push(`phases[${index}].${key} names no limit: ${phase[key]}`);
         }

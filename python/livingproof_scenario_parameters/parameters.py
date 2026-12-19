@@ -406,7 +406,7 @@ def reference_errors(parameters):
                     phase_ids.add(pid)
             if 'region' in phase and (not isinstance(phase['region'], str) or phase['region'] not in regions):
                 errors.append(f'phases[{index}].region names no region: {phase["region"]}')
-            for key in ('tolerance_limit', 'fraction_limit', 'deadband_limit'):
+            for key in ('tolerance_limit', 'fraction_limit', 'deadband_limit', 'heading_tolerance_limit'):
                 if key in phase and (not isinstance(phase[key], str) or phase[key] not in limits):
                     errors.append(f'phases[{index}].{key} names no limit: {phase[key]}')
     for index, check in enumerate(parameters.get('checks') or []):
