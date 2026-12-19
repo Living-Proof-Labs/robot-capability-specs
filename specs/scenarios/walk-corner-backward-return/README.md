@@ -72,7 +72,7 @@ Every phase is inferred from the recorded continuous trace (`time_s`,
 3. **`return-corner` (`return-to-region` with `motion_mode: "backward"` and `heading_tolerance_limit: "heading_tolerance_deg"`):**
    Advances from the `outbound` entry sample until the first sample whose floor
    projection `(x, y)` lies inside `corner` (boundaries included).
-   - **Backward body-relative travel:** Starting at the final exit from
+   - **Backward body-relative travel:** Starting at the first exit from
      `far-region` toward `corner`, uses an anchor point and projects each
      horizontal displacement `(dx, dy)` of at least `movement_deadband` onto the
      normalized midpoint mean of the floor-plane body `+x` axis

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Living-Proof-Labs/robot-capability-specs/specs/scenarios/scenario-description-v0.2.schema.json",
   "title": "livingproof-scenario-description/0.2",
-  "description": "Human-readable mission and world text for a multi-phase scenario revision, extending livingproof-scenario-description/0.1 with optional exit_segment and optional phase parameters and limits (turn_tolerance_deg, heading_tolerance_deg, min_forward_fraction, min_backward_fraction, movement_deadband). Text only: it changes no acceptance rule, and the scenario README stays normative.",
+  "description": "Human-readable mission and world text for a multi-phase scenario revision, extending livingproof-scenario-description/0.1 with optional exit_segment and optional phase parameters and limits (turn_tolerance_deg, heading_tolerance_deg, bend_heading_tolerance_deg, min_forward_fraction, min_backward_fraction, movement_deadband). Text only: it changes no acceptance rule, and the scenario README stays normative.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -191,6 +191,9 @@
         "heading_tolerance_deg": {
           "$ref": "#/$defs/quantity"
         },
+        "bend_heading_tolerance_deg": {
+          "$ref": "#/$defs/quantity"
+        },
         "min_forward_fraction": {
           "$ref": "#/$defs/quantity"
         },
@@ -228,6 +231,9 @@
           "$ref": "#/$defs/rule"
         },
         "heading_tolerance_deg": {
+          "$ref": "#/$defs/rule"
+        },
+        "bend_heading_tolerance_deg": {
           "$ref": "#/$defs/rule"
         },
         "min_forward_fraction": {

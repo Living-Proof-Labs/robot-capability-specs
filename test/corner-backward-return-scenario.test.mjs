@@ -50,6 +50,14 @@ test('walk-corner-backward-return: v0.2 schemas validate and match world provena
   assert.equal(json(MANIFEST_PATH).files['world.json'], digest(WORLD_PATH));
   assert.deepEqual(boundaryErrors(world, ['end-west', 'end-north']), []);
   assert.equal(routeLength(world, p.places), 5.5);
+  assert.deepEqual(
+    d.mission.success_criteria.map(c => c.evaluator).sort(),
+    p.checks.map(c => c.evaluator).sort(),
+  );
+  for (const key of ['heading_tolerance_deg', 'bend_heading_tolerance_deg', 'min_backward_fraction', 'movement_deadband']) {
+    assert.deepEqual(d.parameters[key], p.parameters[key], `description parameter ${key} matches parameters.json`);
+    assert.ok(key in d.limits, `description limits includes ${key}`);
+  }
 
   const readme = readFileSync(DIR + 'README.md', 'utf8');
   assert.match(readme, /54 s/);
