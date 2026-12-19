@@ -372,7 +372,46 @@ def reference_errors(parameters):
         quantized = bool(isinstance(precondition, dict) and precondition.get('quantize'))
         for index, arg in enumerate(args):
             walk(arg, f'preconditions.{name}.condition.args[{index}]', quantized)
+    raw_regions = parameters.get('regions')
+    def _ok_range(r):
+        return (
+            isinstance(r, list)
+            and len(r) == 2
+            and _finite(r[0])
+            and _finite(r[1])
+            and r[0] < r[1]
+        )
+    if raw_regions is not None and not isinstance(raw_regions, dict):
+        errors.append('regions: must be an object')
+        regions = {}
+    else:
+        regions = raw_regions or {}
+        for name, region in regions.items():
+            if not isinstance(region, dict) or not _ok_range(region.get('x')) or not _ok_range(region.get('y')):
+                errors.append(f'regions.{name}: invalid axis-aligned bounds')
+    raw_phases = parameters.get('phases')
+    phase_ids = set()
+    if raw_phases is not None and not isinstance(raw_phases, list):
+        errors.append('phases: must be an array')
+    else:
+        for index, phase in enumerate(raw_phases or []):
+            if not isinstance(phase, dict):
+                errors.append(f'phases[{index}]: not an object')
+                continue
+            pid = phase.get('id')
+            if isinstance(pid, str) and pid:
+                if pid in phase_ids:
+                    errors.append(f'phases[{index}].id is duplicated: {pid}')
+                else:
+                    phase_ids.add(pid)
+            if 'region' in phase and (not isinstance(phase['region'], str) or phase['region'] not in regions):
+                errors.append(f'phases[{index}].region names no region: {phase["region"]}')
+            for key in ('tolerance_limit', 'fraction_limit', 'deadband_limit'):
+                if key in phase and (not isinstance(phase[key], str) or phase[key] not in limits):
+                    errors.append(f'phases[{index}].{key} names no limit: {phase[key]}')
     for index, check in enumerate(parameters.get('checks') or []):
-        if isinstance(check, dict) and 'limit' in check and check['limit'] not in limits:
+        if isinstance(check, dict) and 'limit' in check and (not isinstance(check['limit'], str) or check['limit'] not in limits):
             errors.append(f'checks[{index}].limit names no limit: {check["limit"]}')
+        if isinstance(check, dict) and 'phase' in check and (not isinstance(check['phase'], str) or check['phase'] not in phase_ids):
+            errors.append(f'checks[{index}].phase names no phase: {check["phase"]}')
     return errors

@@ -1,0 +1,674 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Living-Proof-Labs/robot-capability-specs/specs/scenarios/scenario-parameters-v0.2.schema.json",
+  "title": "livingproof-scenario-parameters/0.2",
+  "description": "Machine-readable acceptance for multi-phase scenario revisions such as out-and-back navigation. Extends livingproof-scenario-parameters/0.1 with optional scenario-defined floor regions, ordered phases (reach-region, turn-in-region, return-to-region), optional places.exit (so an open floor edge does not end a round trip prematurely as mission-done), degree units, numeric scenario parameters, and generic phase checks. The 0.1 schema remains unchanged for single-pass scenarios. Errors: a missing input, a value that is not a number, a unit that differs from the input's declared unit, a robot class with no wall clearance, a command_speed that is not greater than 0, or any result that is not finite is a test-system ERROR, never a robot FAIL and never UNSUPPORTED. tooling/scenario-parameters.mjs and python/livingproof_scenario_parameters are the reference implementations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "scenario",
+    "world",
+    "places",
+    "parameters",
+    "inputs",
+    "limits",
+    "preconditions",
+    "checks"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "format": {
+      "const": "livingproof-scenario-parameters/0.2"
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/version"
+        }
+      }
+    },
+    "world": {
+      "description": "The world content this revision is judged in.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "content_version"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "content_version": {
+          "$ref": "#/$defs/version"
+        }
+      }
+    },
+    "places": {
+      "description": "Names of the world places the scenario uses. The world declares their coordinates; nothing here repeats them. exit is omitted when the scenario ends inside a scenario-defined region instead of crossing an open world floor edge.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "route",
+        "through"
+      ],
+      "properties": {
+        "start": {
+          "description": "Pose place the robot starts at, exactly, with no offset.",
+          "$ref": "#/$defs/id"
+        },
+        "exit": {
+          "description": "Optional segment place the base point must cross for single-pass scenarios.",
+          "$ref": "#/$defs/id"
+        },
+        "route": {
+          "description": "Polyline place that distance from the route and route_length are measured along.",
+          "$ref": "#/$defs/id"
+        },
+        "through": {
+          "description": "World places the base must pass through, in order. Empty when there are none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "regions": {
+      "description": "Scenario-defined axis-aligned regions on the existing world floor, in the world frame (boundaries included). Keeps existing released world files unchanged.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "x",
+          "y"
+        ],
+        "properties": {
+          "x": {
+            "$ref": "#/$defs/range"
+          },
+          "y": {
+            "$ref": "#/$defs/range"
+          }
+        }
+      }
+    },
+    "phases": {
+      "description": "Ordered generic stages evaluated solely from continuous recorded pose and orientation evidence, never from an adapter's claimed stage.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "region"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "const": "reach-region"
+              },
+              "region": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "region",
+              "target_delta_deg",
+              "tolerance_limit"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "const": "turn-in-region"
+              },
+              "region": {
+                "$ref": "#/$defs/id"
+              },
+              "target_delta_deg": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 360
+              },
+              "turn_direction": {
+                "enum": [
+                  "either",
+                  "left",
+                  "right"
+                ]
+              },
+              "target_heading_deg": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "tolerance_limit": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "region",
+              "motion_mode",
+              "fraction_limit",
+              "deadband_limit"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "const": "return-to-region"
+              },
+              "region": {
+                "$ref": "#/$defs/id"
+              },
+              "motion_mode": {
+                "enum": [
+                  "forward",
+                  "backward"
+                ]
+              },
+              "fraction_limit": {
+                "$ref": "#/$defs/name"
+              },
+              "deadband_limit": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "command": {
+      "description": "Optional. When absent the scenario states only the outcome and the robot adapter drives the robot its own way.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "forward",
+        "sideways",
+        "turn_rate"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "constant"
+          ]
+        },
+        "forward": {
+          "$ref": "#/$defs/expression"
+        },
+        "sideways": {
+          "$ref": "#/$defs/expression"
+        },
+        "turn_rate": {
+          "$ref": "#/$defs/expression"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "required": [
+        "command_speed",
+        "wall_clearance"
+      ],
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "properties": {
+        "command_speed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "const": "m/s"
+            }
+          }
+        },
+        "wall_clearance": {
+          "description": "Clearance from each wall the fit check requires, by robot class.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "by",
+            "unit",
+            "values"
+          ],
+          "properties": {
+            "by": {
+              "$ref": "#/$defs/name"
+            },
+            "unit": {
+              "const": "m"
+            },
+            "values": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/quantity"
+      }
+    },
+    "inputs": {
+      "description": "Values a verifier reads before resolving the limits, each with where it comes from.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "unit",
+              "source",
+              "text"
+            ],
+            "properties": {
+              "kind": {
+                "const": "quantity"
+              },
+              "unit": {
+                "$ref": "#/$defs/unit"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rule": {
+                "enum": [
+                  "route-length-from-start-to-exit"
+                ]
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "path"
+                ]
+              },
+              {
+                "required": [
+                  "rule"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "source",
+              "path",
+              "text"
+            ],
+            "properties": {
+              "kind": {
+                "const": "category"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "limits": {
+      "description": "Each limit a verifier resolves per robot.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit",
+          "expression",
+          "formula"
+        ],
+        "properties": {
+          "unit": {
+            "$ref": "#/$defs/unit"
+          },
+          "expression": {
+            "$ref": "#/$defs/expression"
+          },
+          "formula": {
+            "$ref": "#/$defs/text"
+          },
+          "round": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "decimals",
+              "mode"
+            ],
+            "properties": {
+              "decimals": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9
+              },
+              "mode": {
+                "const": "half-even-binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "preconditions": {
+      "description": "Conditions checked before any run. An unmet condition makes the run UNSUPPORTED.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "condition",
+          "formula"
+        ],
+        "properties": {
+          "condition": {
+            "$ref": "#/$defs/condition"
+          },
+          "formula": {
+            "$ref": "#/$defs/text"
+          },
+          "quantize": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "decimals",
+              "mode"
+            ],
+            "properties": {
+              "decimals": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9
+              },
+              "mode": {
+                "const": "half-up-decimal-text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "description": "The evaluator checks applied to one recorded run. Phase checks derive stage completion, orientation changes, and body-relative motion from continuous pose and orientation observations; missing orientation yields INCONCLUSIVE rather than FAIL.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evaluator",
+          "measure",
+          "fail_when"
+        ],
+        "properties": {
+          "evaluator": {
+            "$ref": "#/$defs/id"
+          },
+          "measure": {
+            "enum": [
+              "exit-crossing-time",
+              "max-distance-from-route",
+              "wall-contacts",
+              "min-base-height",
+              "passes-through-places",
+              "phase-sequence-time",
+              "phase-entered",
+              "phase-turn",
+              "phase-motion-mode"
+            ]
+          },
+          "fail_when": {
+            "enum": [
+              "absent-or-greater-than-limit",
+              "greater-than-limit",
+              "not-empty",
+              "less-than-limit",
+              "not-in-order",
+              "absent",
+              "turn-not-completed",
+              "wrong-motion-mode"
+            ]
+          },
+          "limit": {
+            "description": "A key of limits.",
+            "$ref": "#/$defs/name"
+          },
+          "phase": {
+            "description": "The id of a phase in phases, for phase-specific checks.",
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "range": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number"
+      }
+    },
+    "unit": {
+      "enum": [
+        "m",
+        "s",
+        "m/s",
+        "rad/s",
+        "deg",
+        "1"
+      ]
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/unit"
+        }
+      }
+    },
+    "expression": {
+      "description": "A number, a named quantity input, a named numeric parameter, or an arithmetic operator over two or more expressions, applied left to right. Operators: add, sub, mul and div in expressions; le, lt, ge and gt in conditions.",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input"
+          ],
+          "properties": {
+            "input": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parameter"
+          ],
+          "properties": {
+            "parameter": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "args"
+          ],
+          "properties": {
+            "op": {
+              "enum": [
+                "add",
+                "sub",
+                "mul",
+                "div"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/expression"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "args"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "le",
+            "lt",
+            "ge",
+            "gt"
+          ]
+        },
+        "args": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/expression"
+          }
+        }
+      }
+    },
+    "source": {
+      "enum": [
+        "world",
+        "robot-profile",
+        "configuration-profile"
+      ]
+    }
+  }
+}
