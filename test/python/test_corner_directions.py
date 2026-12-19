@@ -13,7 +13,8 @@ class CornerDirectionsTest(unittest.TestCase):
     def test_active_corner_acceptance_matches_historical_corner(self):
         old = load('specs/scenarios/walk-corner/parameters.json')
         world = load('test/fixtures/worlds/hallway-corner-0.3.0.world.json')
-        for path in sorted((ROOT / 'specs/scenarios').glob('walk-corner-*/parameters.json')):
+        for scenario_id in ('walk-corner-left', 'walk-corner-right'):
+            path = ROOT / 'specs/scenarios' / scenario_id / 'parameters.json'
             parameters = json.loads(path.read_text())
             self.assertEqual(route_length(world, parameters['places']), 5.5)
             cases = json.loads(path.with_name('parameter-cases.json').read_text())
