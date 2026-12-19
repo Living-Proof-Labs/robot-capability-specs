@@ -221,8 +221,45 @@ export function referenceErrors(params) {
     if (!Object.hasOwn(COMPARE, pre.condition?.op)) errors.push(`preconditions.${name}: unknown comparison ${pre.condition?.op}`);
     (pre.condition?.args ?? []).forEach((a, i) => walk(a, `preconditions.${name}.condition.args[${i}]`, Boolean(pre.quantize)));
   }
+  const regions = params.regions !== undefined ? params.regions : {};
+  if (regions === null || typeof regions !== 'object' || Array.isArray(regions)) {
+    errors.push('regions: must be an object');
+  } else {
+    for (const [name, region] of Object.entries(regions)) {
+      const okRange = r => Array.isArray(r) && r.length === 2 && typeof r[0] === 'number' && typeof r[1] === 'number' && Number.isFinite(r[0]) && Number.isFinite(r[1]) && r[0] < r[1];
+      if (!region || typeof region !== 'object' || Array.isArray(region) || !okRange(region.x) || !okRange(region.y)) {
+        errors.push(`regions.${name}: invalid axis-aligned bounds`);
+      }
+    }
+  }
+  const regionMap = regions && typeof regions === 'object' && !Array.isArray(regions) ? regions : {};
+  const phases = params.phases !== undefined ? params.phases : [];
+  const phaseIds = new Set();
+  if (!Array.isArray(phases)) {
+    errors.push('phases: must be an array');
+  } else {
+    for (const [index, phase] of phases.entries()) {
+      if (!phase || typeof phase !== 'object' || Array.isArray(phase)) {
+        errors.push(`phases[${index}]: not an object`);
+        continue;
+      }
+      if (typeof phase.id === 'string' && phase.id) {
+        if (phaseIds.has(phase.id)) errors.push(`phases[${index}].id is duplicated: ${phase.id}`);
+        else phaseIds.add(phase.id);
+      }
+      if (phase.region !== undefined && (typeof phase.region !== 'string' || !Object.hasOwn(regionMap, phase.region))) {
+        errors.push(`phases[${index}].region names no region: ${phase.region}`);
+      }
+      for (const key of ['tolerance_limit', 'fraction_limit', 'deadband_limit']) {
+        if (phase[key] !== undefined && (typeof phase[key] !== 'string' || !Object.hasOwn(limits, phase[key]))) {
+          errors.push(`phases[${index}].${key} names no limit: ${phase[key]}`);
+        }
+      }
+    }
+  }
   (params.checks ?? []).forEach((c, i) => {
-    if (c.limit !== undefined && !Object.hasOwn(limits, c.limit)) errors.push(`checks[${i}].limit names no limit: ${c.limit}`);
+    if (c.limit !== undefined && (typeof c.limit !== 'string' || !Object.hasOwn(limits, c.limit))) errors.push(`checks[${i}].limit names no limit: ${c.limit}`);
+    if (c.phase !== undefined && (typeof c.phase !== 'string' || !phaseIds.has(c.phase))) errors.push(`checks[${i}].phase names no phase: ${c.phase}`);
   });
   return errors;
 }

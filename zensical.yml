@@ -52,6 +52,8 @@ nav:
           - Walk around the left corner examples: specs/scenarios/walk-corner-left/walk-corner-left.feature.md
           - Walk around the right corner scenario: specs/scenarios/walk-corner-right/index.md
           - Walk around the right corner examples: specs/scenarios/walk-corner-right/walk-corner-right.feature.md
+          - Walk the straight hallway, turn around, and return scenario: specs/scenarios/walk-hallway-turn-return/index.md
+          - Walk the straight hallway, turn around, and return examples: specs/scenarios/walk-hallway-turn-return/walk-hallway-turn-return.feature.md
           - Compatibility matrix: specs/matrix/index.md
           - Matrix examples: specs/matrix/reference.feature.md
       - Tasks: tasks.md
