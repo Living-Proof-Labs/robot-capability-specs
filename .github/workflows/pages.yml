@@ -97,7 +97,7 @@ jobs:
           test -f "${{ runner.temp }}/release-manual/index.html"
       - name: Assemble open PR previews
         id: assemble
-        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/publish-pr-previews@6ff3d2a64bd4203c79b52f87aeb70872e48c25f8 # v2.6.2
+        uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/publish-pr-previews@a8a5f41124b2ed115915e4562608fa6f2199bf77 # v2.7.0
         with:
           main-dir: ${{ runner.temp }}/release-manual
           preview-workflow: verify.yml
@@ -117,7 +117,7 @@ jobs:
           else
             echo 'Superseded source; deployment skipped.' >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@6ff3d2a64bd4203c79b52f87aeb70872e48c25f8 # v2.6.2
+      - uses: Living-Proof-Labs/living-proof-labs.github.io/.github/actions/deploy-pages@a8a5f41124b2ed115915e4562608fa6f2199bf77 # v2.7.0
         id: deployment
         if: steps.freshness.outputs.current == 'true' && steps.assemble.outputs.published == 'true'
         with:
