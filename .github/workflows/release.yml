@@ -19,7 +19,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     permissions:
       contents: read
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.23
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.24
     with:
       replay-tag: ${{ inputs.release_tag }}
 
@@ -85,7 +85,7 @@ jobs:
       (vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true')
     permissions:
       contents: write
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.23
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.24
     with:
       draft-release: true
 
@@ -168,7 +168,7 @@ jobs:
           printf '%s  SHA256SUMS\n' "$CHECKSUM_DIGEST" | sha256sum --check --strict
           sha256sum --check --strict SHA256SUMS
       - name: Publish verified distributions and verify anonymous downloads
-        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@6c75c07efe3b1d26ad83e384aa4eb3c6b7faff63 # v10.0.47
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@51a4269bc33c0290d3d3de3c94bdc71c833ce58e # v10.0.48
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           asset-policy: strict
@@ -265,7 +265,7 @@ jobs:
       group: specs-pypi-queue-${{ github.sha }}
       cancel-in-progress: false
     steps:
-      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@6fe21cb4a5387c9083b8188104621afc1f9952d1 # v1.3.17
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@16e68cd90caf19399d11469606912eb23426d74a # v1.3.19
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           source-sha: ${{ github.sha }}
