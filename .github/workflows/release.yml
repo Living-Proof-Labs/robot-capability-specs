@@ -46,7 +46,7 @@ jobs:
     # The released shared browser-development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/browser-development:1.0.0@sha256:aa708cf799bdf204b32305d888f8880992f13428ea51bdca03fa06126070ccb4
+      image: ghcr.io/living-proof-labs/browser-development:1.0.1@sha256:e46c0db78312c2e71906148907dcbbc94abad9901c804652422eaa40bb060048
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
@@ -104,7 +104,7 @@ jobs:
     # The released shared browser-development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/browser-development:1.0.0@sha256:aa708cf799bdf204b32305d888f8880992f13428ea51bdca03fa06126070ccb4
+      image: ghcr.io/living-proof-labs/browser-development:1.0.1@sha256:e46c0db78312c2e71906148907dcbbc94abad9901c804652422eaa40bb060048
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
