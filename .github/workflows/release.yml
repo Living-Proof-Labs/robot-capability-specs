@@ -19,7 +19,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     permissions:
       contents: read
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.22
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release-candidate.yml@v1.5.23
     with:
       replay-tag: ${{ inputs.release_tag }}
 
@@ -85,7 +85,7 @@ jobs:
       (vars.RELEASES_ENABLED == '' || vars.RELEASES_ENABLED == 'true')
     permissions:
       contents: write
-    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.22
+    uses: Living-Proof-Labs/release-action/.github/workflows/semantic-release.yml@v1.5.23
     with:
       draft-release: true
 
@@ -168,7 +168,7 @@ jobs:
           printf '%s  SHA256SUMS\n' "$CHECKSUM_DIGEST" | sha256sum --check --strict
           sha256sum --check --strict SHA256SUMS
       - name: Publish verified distributions and verify anonymous downloads
-        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@dd34702faeadea9e9d3c0a7a9ccd11402ef094f4 # v10.0.46
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@6c75c07efe3b1d26ad83e384aa4eb3c6b7faff63 # v10.0.47
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           asset-policy: strict
