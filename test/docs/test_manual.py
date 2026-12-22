@@ -311,11 +311,18 @@ def test_keyboard_task_navigation_and_deep_reload(browser, server, javascript):
 
 
 def test_shared_brand_provenance_and_render(output):
-    expected_sha = 'd62706445615a9de9dfa743872010b6d1d55e7d05b64764dd7f02a068dff4c54'
+    # Check the published provenance against the immutable upstream release,
+    # not against the builder's own metadata constants.
+    expected = {
+        'repository': 'Living-Proof-Labs/living-proof-labs.github.io',
+        'version': 'v2.9.0',
+        'commit': 'd2f3e6b049be39ad72f373f4e5f4d05bea2d346d',
+        'path': 'brand/docs/brand.css',
+        'sha256': '3d90ad5fce00d84efb6018a20ae18e23955d9185363713108d007fc7a7709fa8',
+    }
     brand = json.loads((output / 'html/build.json').read_text())['docs_brand']
-    assert brand['repository'] == 'Living-Proof-Labs/living-proof-labs.github.io'
-    assert brand['sha256'] == expected_sha
-    assert hashlib.sha256((output / 'html/assets/brand.css').read_bytes()).hexdigest() == expected_sha
+    assert brand == expected
+    assert hashlib.sha256((output / 'html/assets/brand.css').read_bytes()).hexdigest() == expected['sha256']
     for path in (output / 'html').rglob('*.html'):
         html = path.read_text()
         assert any(link.endswith('assets/brand.css') for link in Document(html).links), path
