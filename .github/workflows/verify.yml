@@ -73,7 +73,7 @@ jobs:
       GIT_CONFIG_VALUE_0: '*'
     runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/living-proof-labs/browser-development:1.0.1@sha256:e46c0db78312c2e71906148907dcbbc94abad9901c804652422eaa40bb060048
+      image: ghcr.io/living-proof-labs/browser-development:1.0.3@sha256:0eac858b6dc0cfeb6217e2337e079aa5dfd0d0e285c55e566a3c46cf87acecbc
       options: --user root
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -95,7 +95,7 @@ jobs:
           test "$MANUAL_RUN_ATTEMPT" = "$GITHUB_RUN_ATTEMPT"
           test -z "$(git status --porcelain --untracked-files=all)"
       - name: Stage shared docs theme
-        uses: Living-Proof-Labs/living-proof-labs.github.io@b6f2c29ff145afb7d590ea05f115431cbaac4945 # v2.8.2
+        uses: Living-Proof-Labs/living-proof-labs.github.io@d2f3e6b049be39ad72f373f4e5f4d05bea2d346d # v2.9.0
         with:
           destination: artifacts/manual/brand.css
       - run: task -t Taskfile.runtime.yml verify

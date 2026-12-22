@@ -46,7 +46,7 @@ jobs:
     # The released shared browser-development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/browser-development:1.0.1@sha256:e46c0db78312c2e71906148907dcbbc94abad9901c804652422eaa40bb060048
+      image: ghcr.io/living-proof-labs/browser-development:1.0.3@sha256:0eac858b6dc0cfeb6217e2337e079aa5dfd0d0e285c55e566a3c46cf87acecbc
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
@@ -104,7 +104,7 @@ jobs:
     # The released shared browser-development image supplies Python, git and uv, not the
     # runner's Python. Root owns the files it writes to the runner's workspace.
     container:
-      image: ghcr.io/living-proof-labs/browser-development:1.0.1@sha256:e46c0db78312c2e71906148907dcbbc94abad9901c804652422eaa40bb060048
+      image: ghcr.io/living-proof-labs/browser-development:1.0.3@sha256:0eac858b6dc0cfeb6217e2337e079aa5dfd0d0e285c55e566a3c46cf87acecbc
       options: --user root
     env:
       # The checkout belongs to the runner's user, and the steps run as root.
@@ -168,7 +168,7 @@ jobs:
           printf '%s  SHA256SUMS\n' "$CHECKSUM_DIGEST" | sha256sum --check --strict
           sha256sum --check --strict SHA256SUMS
       - name: Publish verified distributions and verify anonymous downloads
-        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@51a4269bc33c0290d3d3de3c94bdc71c833ce58e # v10.0.48
+        uses: Living-Proof-Labs/collaboration-guidelines/.github/actions/publish-draft-release@52add9b9c246d428f044557cbd1bcb989885604d # v10.0.50
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           asset-policy: strict
@@ -265,7 +265,7 @@ jobs:
       group: specs-pypi-queue-${{ github.sha }}
       cancel-in-progress: false
     steps:
-      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@16e68cd90caf19399d11469606912eb23426d74a # v1.3.19
+      - uses: Living-Proof-Labs/pypi-action/.github/actions/dispatch-pypi@b9bf3a65df2edfc8431492a0cb486e61b234a8f3 # v1.3.21
         with:
           tag: ${{ needs.release.outputs.git-tag }}
           source-sha: ${{ github.sha }}
