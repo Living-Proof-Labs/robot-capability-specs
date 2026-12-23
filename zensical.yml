@@ -60,6 +60,18 @@ nav:
           - Walk around the corner hallway, turn around, and return examples: specs/scenarios/walk-corner-turn-return/walk-corner-turn-return.feature.md
           - Walk around the corner hallway and return backward scenario: specs/scenarios/walk-corner-backward-return/index.md
           - Walk around the corner hallway and return backward examples: specs/scenarios/walk-corner-backward-return/walk-corner-backward-return.feature.md
+          - walk-hallway-coaming-step-over scenario: specs/scenarios/walk-hallway-coaming-step-over/index.md
+          - walk-hallway-coaming-step-over examples: specs/scenarios/walk-hallway-coaming-step-over/walk-hallway-coaming-step-over.feature.md
+          - walk-hallway-threshold-5cm scenario: specs/scenarios/walk-hallway-threshold-5cm/index.md
+          - walk-hallway-threshold-5cm examples: specs/scenarios/walk-hallway-threshold-5cm/walk-hallway-threshold-5cm.feature.md
+          - walk-hallway-threshold-15cm scenario: specs/scenarios/walk-hallway-threshold-15cm/index.md
+          - walk-hallway-threshold-15cm examples: specs/scenarios/walk-hallway-threshold-15cm/walk-hallway-threshold-15cm.feature.md
+          - walk-hallway-doorway-90cm scenario: specs/scenarios/walk-hallway-doorway-90cm/index.md
+          - walk-hallway-doorway-90cm examples: specs/scenarios/walk-hallway-doorway-90cm/walk-hallway-doorway-90cm.feature.md
+          - walk-hallway-doorway-80cm scenario: specs/scenarios/walk-hallway-doorway-80cm/index.md
+          - walk-hallway-doorway-80cm examples: specs/scenarios/walk-hallway-doorway-80cm/walk-hallway-doorway-80cm.feature.md
+          - walk-hallway-watertight-doorway scenario: specs/scenarios/walk-hallway-watertight-doorway/index.md
+          - walk-hallway-watertight-doorway examples: specs/scenarios/walk-hallway-watertight-doorway/walk-hallway-watertight-doorway.feature.md
           - Compatibility matrix: specs/matrix/index.md
           - Matrix examples: specs/matrix/reference.feature.md
       - Tasks: tasks.md

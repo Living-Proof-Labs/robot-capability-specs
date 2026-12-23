@@ -1,0 +1,12 @@
+{
+  "repository": "Living-Proof-Labs/livingproof-worlds",
+  "status": "draft: not yet released in livingproof-worlds",
+  "format": "livingproof-world/0.4",
+  "path": "worlds/hallway-open/0.5.0/world.json",
+  "fixture": "test/fixtures/worlds/hallway-open-0.5.0.world.json",
+  "sha256": "1ffb8a79a2044a1c6a05d80fab9e1c4ff9e39434cfc88659b0330826d805d11a",
+  "schema_release": {
+    "tag": "v2.3.0",
+    "commit": "5905f936efac3474f2476e0fc9079a5e0ca2bf88"
+  }
+}
