@@ -184,6 +184,10 @@
               "$ref": "#/$defs/metres"
             }
           }
+        },
+        "doorway_clear_width": {
+          "$comment": "Optional. The clear width between the jambs of a doorway in the world, used by the fits_width precondition of doorway scenarios (specs #222).",
+          "$ref": "#/$defs/metres"
         }
       }
     },
