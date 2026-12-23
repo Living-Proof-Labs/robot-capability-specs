@@ -1,0 +1,203 @@
+{
+  "$comment": "Conformance cases for walk-ramp-ada-incline parameters.json (specs #224). Both tooling/scenario-parameters.mjs and python/livingproof_scenario_parameters must produce identical limits, preconditions, and ERROR results.",
+  "format": "livingproof-scenario-parameter-cases/0.1",
+  "parameters": "parameters.json",
+  "cases": [
+    {
+      "name": "G1 width (humanoid)",
+      "inputs": {
+        "route_length": 7.5,
+        "clear_width": 1.5,
+        "robot_width": {
+          "value": 0.52,
+          "unit": "m"
+        },
+        "robot_class": "humanoid",
+        "fall_base_height": {
+          "value": 0.5,
+          "unit": "m"
+        }
+      },
+      "expect": {
+        "limits": {
+          "time_limit": 65,
+          "lateral_limit": 0.49,
+          "exit_segment": 0.75,
+          "fall_height": 0.5
+        },
+        "preconditions": {
+          "fits_width": true
+        }
+      }
+    },
+    {
+      "name": "Go1 width (quadruped)",
+      "inputs": {
+        "route_length": 7.5,
+        "clear_width": 1.5,
+        "robot_width": {
+          "value": 0.282,
+          "unit": "m"
+        },
+        "robot_class": "quadruped",
+        "fall_base_height": {
+          "value": 0.2,
+          "unit": "m"
+        }
+      },
+      "expect": {
+        "limits": {
+          "time_limit": 65,
+          "lateral_limit": 0.609,
+          "exit_segment": 0.75,
+          "fall_height": 0.2
+        },
+        "preconditions": {
+          "fits_width": true
+        }
+      }
+    },
+    {
+      "name": "T1 width (humanoid)",
+      "inputs": {
+        "route_length": 7.5,
+        "clear_width": 1.5,
+        "robot_width": {
+          "value": 0.541,
+          "unit": "m"
+        },
+        "robot_class": "humanoid",
+        "fall_base_height": {
+          "value": 0.42,
+          "unit": "m"
+        }
+      },
+      "expect": {
+        "limits": {
+          "time_limit": 65,
+          "lateral_limit": 0.4795,
+          "exit_segment": 0.75,
+          "fall_height": 0.42
+        },
+        "preconditions": {
+          "fits_width": true
+        }
+      }
+    },
+    {
+      "name": "Humanoid at exact width boundary (1.40 m fits)",
+      "inputs": {
+        "route_length": 7.5,
+        "clear_width": 1.5,
+        "robot_width": {
+          "value": 1.4,
+          "unit": "m"
+        },
+        "robot_class": "humanoid",
+        "fall_base_height": {
+          "value": 0.5,
+          "unit": "m"
+        }
+      },
+      "expect": {
+        "limits": {
+          "time_limit": 65,
+          "lateral_limit": 0.05,
+          "exit_segment": 0.75,
+          "fall_height": 0.5
+        },
+        "preconditions": {
+          "fits_width": true
+        }
+      }
+    },
+    {
+      "name": "Humanoid 1 mm over width boundary (1.401 m unsupported)",
+      "inputs": {
+        "route_length": 7.5,
+        "clear_width": 1.5,
+        "robot_width": {
+          "value": 1.401,
+          "unit": "m"
+        },
+        "robot_class": "humanoid",
+        "fall_base_height": {
+          "value": 0.5,
+          "unit": "m"
+        }
+      },
+      "expect": {
+        "limits": {
+          "time_limit": 65,
+          "lateral_limit": 0.0495,
+          "exit_segment": 0.75,
+          "fall_height": 0.5
+        },
+        "preconditions": {
+          "fits_width": false
+        }
+      }
+    },
+    {
+      "name": "Quadruped 1 mm over width boundary (1.301 m unsupported)",
+      "inputs": {
+        "route_length": 7.5,
+        "clear_width": 1.5,
+        "robot_width": {
+          "value": 1.301,
+          "unit": "m"
+        },
+        "robot_class": "quadruped",
+        "fall_base_height": {
+          "value": 0.2,
+          "unit": "m"
+        }
+      },
+      "expect": {
+        "limits": {
+          "time_limit": 65,
+          "lateral_limit": 0.0995,
+          "exit_segment": 0.75,
+          "fall_height": 0.2
+        },
+        "preconditions": {
+          "fits_width": false
+        }
+      }
+    },
+    {
+      "name": "Missing robot_width is ERROR",
+      "inputs": {
+        "route_length": 7.5,
+        "clear_width": 1.5,
+        "robot_class": "humanoid",
+        "fall_base_height": {
+          "value": 0.5,
+          "unit": "m"
+        }
+      },
+      "expect": {
+        "error": true
+      }
+    },
+    {
+      "name": "Unknown robot_class is ERROR",
+      "inputs": {
+        "route_length": 7.5,
+        "clear_width": 1.5,
+        "robot_width": {
+          "value": 0.52,
+          "unit": "m"
+        },
+        "robot_class": "wheeled",
+        "fall_base_height": {
+          "value": 0.5,
+          "unit": "m"
+        }
+      },
+      "expect": {
+        "error": true
+      }
+    }
+  ]
+}
