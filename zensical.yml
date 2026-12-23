@@ -72,6 +72,20 @@ nav:
           - walk-hallway-doorway-80cm examples: specs/scenarios/walk-hallway-doorway-80cm/walk-hallway-doorway-80cm.feature.md
           - walk-hallway-watertight-doorway scenario: specs/scenarios/walk-hallway-watertight-doorway/index.md
           - walk-hallway-watertight-doorway examples: specs/scenarios/walk-hallway-watertight-doorway/walk-hallway-watertight-doorway.feature.md
+          - climb-stairs-straight scenario: specs/scenarios/climb-stairs-straight/index.md
+          - climb-stairs-straight examples: specs/scenarios/climb-stairs-straight/climb-stairs-straight.feature.md
+          - descend-stairs-straight scenario: specs/scenarios/descend-stairs-straight/index.md
+          - descend-stairs-straight examples: specs/scenarios/descend-stairs-straight/descend-stairs-straight.feature.md
+          - walk-ramp-ada-incline scenario: specs/scenarios/walk-ramp-ada-incline/index.md
+          - walk-ramp-ada-incline examples: specs/scenarios/walk-ramp-ada-incline/walk-ramp-ada-incline.feature.md
+          - walk-ramp-ada-decline scenario: specs/scenarios/walk-ramp-ada-decline/index.md
+          - walk-ramp-ada-decline examples: specs/scenarios/walk-ramp-ada-decline/walk-ramp-ada-decline.feature.md
+          - walk-ramp-industrial-incline scenario: specs/scenarios/walk-ramp-industrial-incline/index.md
+          - walk-ramp-industrial-incline examples: specs/scenarios/walk-ramp-industrial-incline/walk-ramp-industrial-incline.feature.md
+          - hold-ramp-industrial-slope scenario: specs/scenarios/hold-ramp-industrial-slope/index.md
+          - hold-ramp-industrial-slope examples: specs/scenarios/hold-ramp-industrial-slope/hold-ramp-industrial-slope.feature.md
+          - walk-floor-uneven scenario: specs/scenarios/walk-floor-uneven/index.md
+          - walk-floor-uneven examples: specs/scenarios/walk-floor-uneven/walk-floor-uneven.feature.md
           - Compatibility matrix: specs/matrix/index.md
           - Matrix examples: specs/matrix/reference.feature.md
       - Tasks: tasks.md

@@ -187,6 +187,10 @@
               "const": "m"
             }
           }
+        },
+        "hold_time": {
+          "description": "Optional. Required continuous dwell duration in seconds for slope-hold or region-dwell checks (specs #224).",
+          "$ref": "#/$defs/quantity"
         }
       }
     },
@@ -389,7 +393,10 @@
               "min-base-height",
               "passes-through-places",
               "hazard-contacts",
-              "threshold-crossing"
+              "threshold-crossing",
+              "raised-landing",
+              "region-dwell",
+              "slope-hold"
             ]
           },
           "fail_when": {
@@ -407,7 +414,7 @@
             "$ref": "#/$defs/name"
           },
           "target": {
-            "description": "Optional. For hazard-contacts and threshold-crossing: a geometry name, a role (obstacle, threshold, coaming) or hazards.",
+            "description": "Optional. For terrain checks: a geometry name, a role (obstacle, threshold, coaming, step, ramp) or hazards.",
             "$ref": "#/$defs/id"
           },
           "direction": {
@@ -418,6 +425,10 @@
               "+y",
               "-y"
             ]
+          },
+          "place": {
+            "description": "Optional. For raised-landing and region-dwell: a region place name in the world.",
+            "$ref": "#/$defs/id"
           }
         }
       }

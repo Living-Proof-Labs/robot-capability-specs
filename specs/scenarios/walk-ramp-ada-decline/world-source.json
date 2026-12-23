@@ -1,0 +1,12 @@
+{
+  "repository": "Living-Proof-Labs/livingproof-worlds",
+  "status": "draft: not yet released in livingproof-worlds",
+  "format": "livingproof-world/0.4",
+  "path": "worlds/ramp-ada/0.1.0/world.json",
+  "fixture": "test/fixtures/worlds/ramp-ada-0.1.0.world.json",
+  "sha256": "7c8dc6e97b0141d2dfda849da1bfa27bc8b51f3e553f75be5d2c7ea3173e0fe3",
+  "schema_release": {
+    "tag": "v2.3.0",
+    "commit": "5905f936efac3474f2476e0fc9079a5e0ca2bf88"
+  }
+}

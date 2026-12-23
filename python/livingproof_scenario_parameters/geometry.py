@@ -35,7 +35,10 @@ def _len(vector):
 def _nearest_on_leg(point, start, end):
     """Nearest point on the finite segment start-end. Returns distance and fraction."""
     leg = _sub(end, start)
-    fraction = max(0.0, min(1.0, _dot(_sub(point, start), leg) / _dot(leg, leg)))
+    denom = _dot(leg, leg)
+    if denom == 0:
+        return _len(_sub(point, start)), 0.0
+    fraction = max(0.0, min(1.0, _dot(_sub(point, start), leg) / denom))
     nearest = (start[0] + fraction * leg[0], start[1] + fraction * leg[1])
     return _len(_sub(point, nearest)), fraction
 

@@ -16,7 +16,9 @@ const len = a => Math.sqrt(a[0] * a[0] + a[1] * a[1]);
 // Nearest point on segment a-b to p, in the floor plane: [distance, fraction along a-b].
 function nearestOnLeg(p, a, b) {
   const ab = sub(b, a);
-  const t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / dot(ab, ab)));
+  const denom = dot(ab, ab);
+  if (denom === 0) return [len(sub(p, a)), 0];
+  const t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / denom));
   return [len(sub(p, [a[0] + t * ab[0], a[1] + t * ab[1]])), t];
 }
 

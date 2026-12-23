@@ -1,0 +1,12 @@
+{
+  "repository": "Living-Proof-Labs/livingproof-worlds",
+  "status": "draft: not yet released in livingproof-worlds",
+  "format": "livingproof-world/0.4",
+  "path": "worlds/ramp-industrial/0.1.0/world.json",
+  "fixture": "test/fixtures/worlds/ramp-industrial-0.1.0.world.json",
+  "sha256": "fe842601ef7c7bc26960df426887d49094a421e09d2a8200b567ffbe3b4055ff",
+  "schema_release": {
+    "tag": "v2.3.0",
+    "commit": "5905f936efac3474f2476e0fc9079a5e0ca2bf88"
+  }
+}

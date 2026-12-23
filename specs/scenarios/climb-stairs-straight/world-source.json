@@ -1,0 +1,12 @@
+{
+  "repository": "Living-Proof-Labs/livingproof-worlds",
+  "status": "draft: not yet released in livingproof-worlds",
+  "format": "livingproof-world/0.4",
+  "path": "worlds/stairs-straight/0.1.0/world.json",
+  "fixture": "test/fixtures/worlds/stairs-straight-0.1.0.world.json",
+  "sha256": "22f11828e9a2b0213062af698de1e4abf798bb21bf6a7aa06a73d419861d44ed",
+  "schema_release": {
+    "tag": "v2.3.0",
+    "commit": "5905f936efac3474f2476e0fc9079a5e0ca2bf88"
+  }
+}

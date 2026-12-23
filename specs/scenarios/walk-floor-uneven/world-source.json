@@ -1,0 +1,12 @@
+{
+  "repository": "Living-Proof-Labs/livingproof-worlds",
+  "status": "draft: not yet released in livingproof-worlds",
+  "format": "livingproof-world/0.4",
+  "path": "worlds/floor-uneven/0.1.0/world.json",
+  "fixture": "test/fixtures/worlds/floor-uneven-0.1.0.world.json",
+  "sha256": "35cd16f890ab07b7b7d2618d5953ac5a590412a1dbf575041fcd044a9cd03acd",
+  "schema_release": {
+    "tag": "v2.3.0",
+    "commit": "5905f936efac3474f2476e0fc9079a5e0ca2bf88"
+  }
+}
