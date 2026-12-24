@@ -315,8 +315,8 @@ def test_shared_brand_provenance_and_render(output):
     # not against the builder's own metadata constants.
     expected = {
         'repository': 'Living-Proof-Labs/living-proof-labs.github.io',
-        'version': 'v2.9.0',
-        'commit': 'd2f3e6b049be39ad72f373f4e5f4d05bea2d346d',
+        'version': 'v2.9.1',
+        'commit': '620c1faac6c38ee08ad65fff4b3832ff018614df',
         'path': 'brand/docs/brand.css',
         'sha256': '3d90ad5fce00d84efb6018a20ae18e23955d9185363713108d007fc7a7709fa8',
     }
