@@ -45,8 +45,8 @@ def render_tasks(records):
 
 BRAND_METADATA = {
     'repository': 'Living-Proof-Labs/living-proof-labs.github.io',
-    'version': 'v2.9.2',
-    'commit': '4c5279cd00bd7f953b853715c785e4b9fa5ba313',
+    'version': 'v2.9.3',
+    'commit': '72526b19bdb24ebd5d87cdf28276806cd0475caa',
     'path': 'brand/docs/brand.css',
     'sha256': '3d90ad5fce00d84efb6018a20ae18e23955d9185363713108d007fc7a7709fa8',
 }
