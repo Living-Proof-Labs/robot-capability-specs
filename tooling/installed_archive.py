@@ -21,7 +21,7 @@ def require_inside(module_file, prefix):
     return module
 
 
-def require_catalog(root, expected):
+def require_catalog(root, expected, label="scenario catalog"):
     """Require every canonical JSON file and no extra JSON at any catalog depth."""
     actual = {}
 
@@ -40,7 +40,7 @@ def require_catalog(root, expected):
     changed = sorted(name for name in set(expected) & set(actual) if expected[name] != actual[name])
     if not expected or missing or unexpected or changed:
         raise SystemExit(
-            f"Installed scenario catalog differs: missing={missing}, "
+            f"Installed {label} differs: missing={missing}, "
             f"unexpected={unexpected}, changed={changed}"
         )
 
@@ -50,6 +50,9 @@ if __name__ == "__main__":
 
     module = require_inside(livingproof_scenario_parameters.__file__, sys.prefix)
     print(f"installed livingproof_scenario_parameters from {module}", flush=True)
-    if len(sys.argv) == 2:
+    if len(sys.argv) >= 2:
         catalog = files(livingproof_scenario_parameters).joinpath("scenarios")
         require_catalog(catalog, json.loads(sys.argv[1]))
+    if len(sys.argv) >= 3:
+        robot_schemas = files(livingproof_scenario_parameters).joinpath("robots")
+        require_catalog(robot_schemas, json.loads(sys.argv[2]), label="robot schemas")

@@ -71,6 +71,20 @@ class InstalledArchiveTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "changed=.*walk-hallway/description.json"):
             self.checker.require_catalog(catalog, expected)
 
+    def test_checks_robot_schemas_and_rejects_nested_examples(self):
+        robots = self.root / "robots"
+        schema = robots / "robot-manifest.schema.json"
+        schema.parent.mkdir(parents=True)
+        payload = b"{}"
+        schema.write_bytes(payload)
+        expected = {"robot-manifest.schema.json": hashlib.sha256(payload).hexdigest()}
+        self.checker.require_catalog(robots, expected, label="robot schemas")
+        example = robots / "examples" / "sample.json"
+        example.parent.mkdir()
+        example.write_bytes(b"{}")
+        with self.assertRaisesRegex(SystemExit, r"Installed robot schemas differs:.*unexpected=\['examples/sample\.json'\]"):
+            self.checker.require_catalog(robots, expected, label="robot schemas")
+
 
 if __name__ == "__main__":
     unittest.main()

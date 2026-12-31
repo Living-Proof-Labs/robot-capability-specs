@@ -33,12 +33,13 @@ class PackageReleaseTests(unittest.TestCase):
         ignore = shutil.ignore_patterns("__pycache__", "*.egg-info", "build", "dist", "_version.py", "VERSION")
         shutil.copytree(PROJECT, self.root / "python", ignore=ignore)
         shutil.copytree(ROOT / "specs/scenarios", self.root / "specs/scenarios")
+        shutil.copytree(ROOT / "specs/robots", self.root / "specs/robots")
         shutil.copy(ROOT / ".gitignore", self.root / ".gitignore")
         shutil.copy(ROOT / "LICENSE", self.root / "LICENSE")
         self.git("init", "-q")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.invalid")
-        self.git("add", "python", "specs/scenarios", ".gitignore", "LICENSE")
+        self.git("add", "python", "specs/scenarios", "specs/robots", ".gitignore", "LICENSE")
         self.git("commit", "-qm", "fixture")
         self.commit = self.git("rev-parse", "HEAD")
         self.checker = load_checker()
@@ -244,4 +245,101 @@ class PackageReleaseTests(unittest.TestCase):
         sums = subprocess.run(["sha256sum", "--check", "--strict", "SHA256SUMS"],
                               cwd=output, capture_output=True, text=True)
         self.assertEqual(sums.returncode, 0, sums.stderr)
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")
+
+    def test_built_archives_bundle_robot_schemas_without_examples(self):
+        import tarfile
+        import zipfile
+
+        self.tag("v1.2.3")
+        output = self.root / "artifacts" / "release-assets"
+        output.parent.mkdir()
+        result = subprocess.run(
+            [sys.executable, str(CHECK), "--release-assets", self.commit, self.commit,
+             "1.2.3", "v1.2.3", str(output)],
+            cwd=self.root, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        expected = {
+            path.name: path.read_bytes()
+            for path in sorted((ROOT / "specs/robots").glob("*.schema.json"))
+        }
+        self.assertTrue(expected)
+        wheel = output / "livingproof_scenario_parameters-1.2.3-py3-none-any.whl"
+        with zipfile.ZipFile(wheel) as archive:
+            names = [n for n in archive.namelist() if n.startswith("livingproof_scenario_parameters/robots/")]
+            self.assertEqual(
+                sorted(names),
+                sorted(f"livingproof_scenario_parameters/robots/{name}" for name in expected),
+            )
+            for name, content in expected.items():
+                self.assertEqual(archive.read(f"livingproof_scenario_parameters/robots/{name}"), content)
+        sdist = output / "livingproof_scenario_parameters-1.2.3.tar.gz"
+        with tarfile.open(sdist) as archive:
+            prefix = "livingproof_scenario_parameters-1.2.3/livingproof_scenario_parameters/robots/"
+            names = [n for n in archive.getnames() if n.startswith(prefix)]
+            self.assertEqual(
+                sorted(names),
+                sorted(f"{prefix}{name}" for name in expected),
+            )
+            for name, content in expected.items():
+                self.assertEqual(archive.extractfile(f"{prefix}{name}").read(), content)
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")
+
+    def test_missing_robot_schemas_fails(self):
+        for path in (self.root / "specs/robots").glob("*.schema.json"):
+            path.unlink()
+        self.git("add", "-u")
+        self.git("commit", "-qm", "drop robot schemas")
+        head = self.git("rev-parse", "HEAD")
+        self.tag("v1.2.3")
+        result = self.check(head, "1.2.3", "v1.2.3", event_commit=head)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("missing specs/robots schema JSON files", result.stderr)
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")
+
+    def test_prepared_cleans_up_only_created_paths_on_partial_failure(self):
+        import types
+        from unittest import mock
+
+        build_path = self.root / "python" / "livingproof_build.py"
+        fake_setuptools = types.ModuleType("setuptools")
+        fake_meta = types.ModuleType("setuptools.build_meta")
+        for fn in (
+            "build_sdist",
+            "build_wheel",
+            "get_requires_for_build_sdist",
+            "get_requires_for_build_wheel",
+            "prepare_metadata_for_build_wheel",
+        ):
+            setattr(fake_meta, fn, lambda *args, **kwargs: None)
+        fake_setuptools.build_meta = fake_meta
+        with mock.patch.dict(
+            sys.modules,
+            {"setuptools": fake_setuptools, "setuptools.build_meta": fake_meta},
+        ):
+            spec = importlib.util.spec_from_file_location("test_livingproof_build", build_path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        pkg = self.root / "python" / "livingproof_scenario_parameters"
+        scenarios = pkg / "scenarios"
+        robots = pkg / "robots"
+        # Existing directory is not deleted when creation fails.
+        scenarios.mkdir()
+        sentinel = scenarios / "keep.txt"
+        sentinel.write_text("keep", encoding="utf-8")
+        with self.assertRaises(FileExistsError):
+            with module._prepared():
+                pass
+        self.assertTrue(sentinel.is_file())
+        shutil.rmtree(scenarios)
+        # Failure while copying robot schemas removes both staged directories.
+        with mock.patch.object(module.shutil, "copyfile", side_effect=[None] * len(sorted((self.root / "specs/scenarios").rglob("*.json"))) + [OSError("disk full")]):
+            with self.assertRaisesRegex(OSError, "disk full"):
+                with module._prepared():
+                    pass
+        self.assertFalse(scenarios.exists())
+        self.assertFalse(robots.exists())
+        self.assertFalse((self.root / "python" / "LICENSE").exists())
+        self.assertFalse((pkg / "_version.py").exists())
         self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")
