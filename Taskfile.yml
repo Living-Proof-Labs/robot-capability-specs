@@ -44,3 +44,19 @@ tasks:
     cmds:
       - mkdir -p artifacts
       - docker compose run --rm browser-development task -t Taskfile.runtime.yml test:docs
+
+  # Shared build-manual interface (living-proof-labs.github.io#259): thin aliases
+  # to the runtime docs tasks, run directly because the shared action already
+  # runs inside the browser-development container.
+  manual:setup:
+    desc: Install locked manual dependencies (shared build-manual interface)
+    cmds:
+      - task -t Taskfile.runtime.yml setup
+  manual:build:
+    desc: Build the repository manual (shared build-manual interface)
+    cmds:
+      - task -t Taskfile.runtime.yml docs
+  manual:verify:
+    desc: Build and browser-test the repository manual (shared build-manual interface)
+    cmds:
+      - task -t Taskfile.runtime.yml test:docs
