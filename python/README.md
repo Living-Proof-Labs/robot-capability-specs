@@ -15,7 +15,9 @@ The Python code is available under Apache-2.0; a copy of the license is included
 in both distributions.
 
 The canonical scenario JSON files and robot contract schemas travel with the
-package. Read them from an installed wheel without a repository checkout:
+package. Read them from an installed wheel or source distribution without a
+repository checkout (relative `$ref` links between robot schemas resolve as
+siblings inside `robots/`):
 
 ```python
 from importlib.resources import files

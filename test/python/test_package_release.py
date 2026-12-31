@@ -284,6 +284,28 @@ class PackageReleaseTests(unittest.TestCase):
             )
             for name, content in expected.items():
                 self.assertEqual(archive.extractfile(f"{prefix}{name}").read(), content)
+        # Verify every relative $ref between bundled robot schemas resolves inside robots/.
+        import json
+
+        parsed = {name: json.loads(content) for name, content in expected.items()}
+
+        def check_refs(node, source_name):
+            if isinstance(node, dict):
+                ref = node.get("$ref")
+                if isinstance(ref, str) and not ref.startswith(("http://", "https://", "#")):
+                    target_file, _, fragment = ref.partition("#")
+                    self.assertIn(target_file, parsed, f"{source_name} references missing {target_file}")
+                    if fragment.startswith("/$defs/"):
+                        def_name = fragment.removeprefix("/$defs/")
+                        self.assertIn(def_name, parsed[target_file].get("$defs", {}), f"{source_name} missing {ref}")
+                for value in node.values():
+                    check_refs(value, source_name)
+            elif isinstance(node, list):
+                for item in node:
+                    check_refs(item, source_name)
+
+        for name, doc in parsed.items():
+            check_refs(doc, name)
         self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")
 
     def test_missing_robot_schemas_fails(self):
@@ -324,7 +346,10 @@ class PackageReleaseTests(unittest.TestCase):
         pkg = self.root / "python" / "livingproof_scenario_parameters"
         scenarios = pkg / "scenarios"
         robots = pkg / "robots"
-        # Existing directory is not deleted when creation fails.
+        license_path = self.root / "python" / "LICENSE"
+        real_copyfile = shutil.copyfile
+
+        # Existing scenarios directory is not deleted when creation fails.
         scenarios.mkdir()
         sentinel = scenarios / "keep.txt"
         sentinel.write_text("keep", encoding="utf-8")
@@ -333,13 +358,61 @@ class PackageReleaseTests(unittest.TestCase):
                 pass
         self.assertTrue(sentinel.is_file())
         shutil.rmtree(scenarios)
+
+        # Existing robots directory is preserved while newly staged scenarios are removed.
+        robots.mkdir()
+        robot_sentinel = robots / "keep.txt"
+        robot_sentinel.write_text("keep", encoding="utf-8")
+        with self.assertRaises(FileExistsError):
+            with module._prepared():
+                pass
+        self.assertFalse(scenarios.exists())
+        self.assertTrue(robot_sentinel.is_file())
+        shutil.rmtree(robots)
+
         # Failure while copying robot schemas removes both staged directories.
-        with mock.patch.object(module.shutil, "copyfile", side_effect=[None] * len(sorted((self.root / "specs/scenarios").rglob("*.json"))) + [OSError("disk full")]):
+        def fail_on_robot(src, dst):
+            if Path(dst).parent == robots:
+                raise OSError("disk full")
+            return real_copyfile(src, dst)
+
+        with mock.patch.object(module.shutil, "copyfile", side_effect=fail_on_robot):
             with self.assertRaisesRegex(OSError, "disk full"):
                 with module._prepared():
                     pass
         self.assertFalse(scenarios.exists())
         self.assertFalse(robots.exists())
-        self.assertFalse((self.root / "python" / "LICENSE").exists())
+        self.assertFalse(license_path.exists())
         self.assertFalse((pkg / "_version.py").exists())
+
+        # Partial write to LICENSE still removes the truncated file on failure.
+        def partial_license(src, dst):
+            if Path(dst) == license_path:
+                Path(dst).write_text("partial", encoding="utf-8")
+                raise OSError("license write failed")
+            return real_copyfile(src, dst)
+
+        with mock.patch.object(module.shutil, "copyfile", side_effect=partial_license):
+            with self.assertRaisesRegex(OSError, "license write failed"):
+                with module._prepared():
+                    pass
+        self.assertFalse(scenarios.exists())
+        self.assertFalse(robots.exists())
+        self.assertFalse(license_path.exists())
+        self.assertFalse((pkg / "_version.py").exists())
+
+        # Non-file *.schema.json directory cannot satisfy sdist check.
+        scenarios.mkdir()
+        (scenarios / "dummy.json").write_text("{}", encoding="utf-8")
+        robots.mkdir()
+        (robots / "fake.schema.json").mkdir()
+        license_path.write_text("Apache-2.0", encoding="utf-8")
+        versioning = module._versioning()
+        with mock.patch.object(versioning, "in_git_checkout", return_value=False), mock.patch.object(module, "_versioning", return_value=versioning):
+            with self.assertRaisesRegex(ValueError, "missing its robot schemas"):
+                with module._prepared():
+                    pass
+        shutil.rmtree(scenarios)
+        shutil.rmtree(robots)
+        license_path.unlink()
         self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")

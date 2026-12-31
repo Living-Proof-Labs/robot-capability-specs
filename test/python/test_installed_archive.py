@@ -84,6 +84,26 @@ class InstalledArchiveTest(unittest.TestCase):
         example.write_bytes(b"{}")
         with self.assertRaisesRegex(SystemExit, r"Installed robot schemas differs:.*unexpected=\['examples/sample\.json'\]"):
             self.checker.require_catalog(robots, expected, label="robot schemas")
+        with self.assertRaisesRegex(SystemExit, "must be a JSON object"):
+            self.checker.require_catalog(robots, ["robot-manifest.schema.json"], label="robot schemas")
+
+    def test_rejects_extra_cli_arguments(self):
+        import subprocess
+        import sys
+
+        script = (
+            "import runpy, sys\n"
+            f"sys.path.insert(0, {str(ROOT / 'python')!r})\n"
+            f"sys.argv = [{str(ROOT / 'tooling/installed_archive.py')!r}, '{{}}', '{{}}', '{{}}']\n"
+            "runpy.run_path(sys.argv[0], run_name='__main__')\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", script],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Usage:", result.stderr)
 
 
 if __name__ == "__main__":

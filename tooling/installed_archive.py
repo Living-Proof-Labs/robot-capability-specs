@@ -23,6 +23,8 @@ def require_inside(module_file, prefix):
 
 def require_catalog(root, expected, label="scenario catalog"):
     """Require every canonical JSON file and no extra JSON at any catalog depth."""
+    if not isinstance(expected, dict):
+        raise SystemExit(f"Expected {label} mapping must be a JSON object")
     actual = {}
 
     def walk(directory, prefix=""):
@@ -48,6 +50,10 @@ def require_catalog(root, expected, label="scenario catalog"):
 if __name__ == "__main__":
     import livingproof_scenario_parameters
 
+    if len(sys.argv) > 3:
+        raise SystemExit(
+            "Usage: installed_archive.py [SCENARIO_HASHES_JSON [ROBOT_SCHEMA_HASHES_JSON]]"
+        )
     module = require_inside(livingproof_scenario_parameters.__file__, sys.prefix)
     print(f"installed livingproof_scenario_parameters from {module}", flush=True)
     if len(sys.argv) >= 2:

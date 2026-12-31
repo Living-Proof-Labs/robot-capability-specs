@@ -128,6 +128,7 @@ def built_versions(root, env, *, output=None, expected_version=None):
         robot_schemas = {
             path.name: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in robots.glob("*.schema.json")
+            if path.is_file()
         }
         installed_env = _build_env(env)
         installed_env.pop("LIVINGPROOF_PACKAGE_VERSION", None)
