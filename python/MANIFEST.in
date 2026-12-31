@@ -3,3 +3,4 @@ include pyproject.toml
 include LICENSE
 include README.md
 recursive-include livingproof_scenario_parameters/scenarios *.json
+include livingproof_scenario_parameters/robots/*.schema.json

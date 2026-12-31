@@ -33,12 +33,13 @@ class PackageReleaseTests(unittest.TestCase):
         ignore = shutil.ignore_patterns("__pycache__", "*.egg-info", "build", "dist", "_version.py", "VERSION")
         shutil.copytree(PROJECT, self.root / "python", ignore=ignore)
         shutil.copytree(ROOT / "specs/scenarios", self.root / "specs/scenarios")
+        shutil.copytree(ROOT / "specs/robots", self.root / "specs/robots")
         shutil.copy(ROOT / ".gitignore", self.root / ".gitignore")
         shutil.copy(ROOT / "LICENSE", self.root / "LICENSE")
         self.git("init", "-q")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.invalid")
-        self.git("add", "python", "specs/scenarios", ".gitignore", "LICENSE")
+        self.git("add", "python", "specs/scenarios", "specs/robots", ".gitignore", "LICENSE")
         self.git("commit", "-qm", "fixture")
         self.commit = self.git("rev-parse", "HEAD")
         self.checker = load_checker()
@@ -244,4 +245,174 @@ class PackageReleaseTests(unittest.TestCase):
         sums = subprocess.run(["sha256sum", "--check", "--strict", "SHA256SUMS"],
                               cwd=output, capture_output=True, text=True)
         self.assertEqual(sums.returncode, 0, sums.stderr)
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")
+
+    def test_built_archives_bundle_robot_schemas_without_examples(self):
+        import tarfile
+        import zipfile
+
+        self.tag("v1.2.3")
+        output = self.root / "artifacts" / "release-assets"
+        output.parent.mkdir()
+        result = subprocess.run(
+            [sys.executable, str(CHECK), "--release-assets", self.commit, self.commit,
+             "1.2.3", "v1.2.3", str(output)],
+            cwd=self.root, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        expected = {
+            path.name: path.read_bytes()
+            for path in sorted((ROOT / "specs/robots").glob("*.schema.json"))
+        }
+        self.assertTrue(expected)
+        wheel = output / "livingproof_scenario_parameters-1.2.3-py3-none-any.whl"
+        with zipfile.ZipFile(wheel) as archive:
+            names = [n for n in archive.namelist() if n.startswith("livingproof_scenario_parameters/robots/")]
+            self.assertEqual(
+                sorted(names),
+                sorted(f"livingproof_scenario_parameters/robots/{name}" for name in expected),
+            )
+            for name, content in expected.items():
+                self.assertEqual(archive.read(f"livingproof_scenario_parameters/robots/{name}"), content)
+        sdist = output / "livingproof_scenario_parameters-1.2.3.tar.gz"
+        with tarfile.open(sdist) as archive:
+            prefix = "livingproof_scenario_parameters-1.2.3/livingproof_scenario_parameters/robots/"
+            names = [n for n in archive.getnames() if n.startswith(prefix)]
+            self.assertEqual(
+                sorted(names),
+                sorted(f"{prefix}{name}" for name in expected),
+            )
+            for name, content in expected.items():
+                self.assertEqual(archive.extractfile(f"{prefix}{name}").read(), content)
+        # Verify every relative $ref between bundled robot schemas resolves inside robots/.
+        import json
+
+        parsed = {name: json.loads(content) for name, content in expected.items()}
+
+        def check_refs(node, source_name):
+            if isinstance(node, dict):
+                ref = node.get("$ref")
+                if isinstance(ref, str) and not ref.startswith(("http://", "https://", "#")):
+                    target_file, _, fragment = ref.partition("#")
+                    self.assertIn(target_file, parsed, f"{source_name} references missing {target_file}")
+                    if fragment.startswith("/$defs/"):
+                        def_name = fragment.removeprefix("/$defs/")
+                        self.assertIn(def_name, parsed[target_file].get("$defs", {}), f"{source_name} missing {ref}")
+                for value in node.values():
+                    check_refs(value, source_name)
+            elif isinstance(node, list):
+                for item in node:
+                    check_refs(item, source_name)
+
+        for name, doc in parsed.items():
+            check_refs(doc, name)
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")
+
+    def test_missing_robot_schemas_fails(self):
+        for path in (self.root / "specs/robots").glob("*.schema.json"):
+            path.unlink()
+        self.git("add", "-u")
+        self.git("commit", "-qm", "drop robot schemas")
+        head = self.git("rev-parse", "HEAD")
+        self.tag("v1.2.3")
+        result = self.check(head, "1.2.3", "v1.2.3", event_commit=head)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("missing specs/robots schema JSON files", result.stderr)
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")
+
+    def test_prepared_cleans_up_only_created_paths_on_partial_failure(self):
+        import types
+        from unittest import mock
+
+        build_path = self.root / "python" / "livingproof_build.py"
+        fake_setuptools = types.ModuleType("setuptools")
+        fake_meta = types.ModuleType("setuptools.build_meta")
+        for fn in (
+            "build_sdist",
+            "build_wheel",
+            "get_requires_for_build_sdist",
+            "get_requires_for_build_wheel",
+            "prepare_metadata_for_build_wheel",
+        ):
+            setattr(fake_meta, fn, lambda *args, **kwargs: None)
+        fake_setuptools.build_meta = fake_meta
+        with mock.patch.dict(
+            sys.modules,
+            {"setuptools": fake_setuptools, "setuptools.build_meta": fake_meta},
+        ):
+            spec = importlib.util.spec_from_file_location("test_livingproof_build", build_path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        pkg = self.root / "python" / "livingproof_scenario_parameters"
+        scenarios = pkg / "scenarios"
+        robots = pkg / "robots"
+        license_path = self.root / "python" / "LICENSE"
+        real_copyfile = shutil.copyfile
+
+        # Existing scenarios directory is not deleted when creation fails.
+        scenarios.mkdir()
+        sentinel = scenarios / "keep.txt"
+        sentinel.write_text("keep", encoding="utf-8")
+        with self.assertRaises(FileExistsError):
+            with module._prepared():
+                pass
+        self.assertTrue(sentinel.is_file())
+        shutil.rmtree(scenarios)
+
+        # Existing robots directory is preserved while newly staged scenarios are removed.
+        robots.mkdir()
+        robot_sentinel = robots / "keep.txt"
+        robot_sentinel.write_text("keep", encoding="utf-8")
+        with self.assertRaises(FileExistsError):
+            with module._prepared():
+                pass
+        self.assertFalse(scenarios.exists())
+        self.assertTrue(robot_sentinel.is_file())
+        shutil.rmtree(robots)
+
+        # Failure while copying robot schemas removes both staged directories.
+        def fail_on_robot(src, dst):
+            if Path(dst).parent == robots:
+                raise OSError("disk full")
+            return real_copyfile(src, dst)
+
+        with mock.patch.object(module.shutil, "copyfile", side_effect=fail_on_robot):
+            with self.assertRaisesRegex(OSError, "disk full"):
+                with module._prepared():
+                    pass
+        self.assertFalse(scenarios.exists())
+        self.assertFalse(robots.exists())
+        self.assertFalse(license_path.exists())
+        self.assertFalse((pkg / "_version.py").exists())
+
+        # Partial write to LICENSE still removes the truncated file on failure.
+        def partial_license(src, dst):
+            if Path(dst) == license_path:
+                Path(dst).write_text("partial", encoding="utf-8")
+                raise OSError("license write failed")
+            return real_copyfile(src, dst)
+
+        with mock.patch.object(module.shutil, "copyfile", side_effect=partial_license):
+            with self.assertRaisesRegex(OSError, "license write failed"):
+                with module._prepared():
+                    pass
+        self.assertFalse(scenarios.exists())
+        self.assertFalse(robots.exists())
+        self.assertFalse(license_path.exists())
+        self.assertFalse((pkg / "_version.py").exists())
+
+        # Non-file *.schema.json directory cannot satisfy sdist check.
+        scenarios.mkdir()
+        (scenarios / "dummy.json").write_text("{}", encoding="utf-8")
+        robots.mkdir()
+        (robots / "fake.schema.json").mkdir()
+        license_path.write_text("Apache-2.0", encoding="utf-8")
+        versioning = module._versioning()
+        with mock.patch.object(versioning, "in_git_checkout", return_value=False), mock.patch.object(module, "_versioning", return_value=versioning):
+            with self.assertRaisesRegex(ValueError, "missing its robot schemas"):
+                with module._prepared():
+                    pass
+        shutil.rmtree(scenarios)
+        shutil.rmtree(robots)
+        license_path.unlink()
         self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"), "")

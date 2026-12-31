@@ -71,6 +71,40 @@ class InstalledArchiveTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "changed=.*walk-hallway/description.json"):
             self.checker.require_catalog(catalog, expected)
 
+    def test_checks_robot_schemas_and_rejects_nested_examples(self):
+        robots = self.root / "robots"
+        schema = robots / "robot-manifest.schema.json"
+        schema.parent.mkdir(parents=True)
+        payload = b"{}"
+        schema.write_bytes(payload)
+        expected = {"robot-manifest.schema.json": hashlib.sha256(payload).hexdigest()}
+        self.checker.require_catalog(robots, expected, label="robot schemas")
+        example = robots / "examples" / "sample.json"
+        example.parent.mkdir()
+        example.write_bytes(b"{}")
+        with self.assertRaisesRegex(SystemExit, r"Installed robot schemas differs:.*unexpected=\['examples/sample\.json'\]"):
+            self.checker.require_catalog(robots, expected, label="robot schemas")
+        with self.assertRaisesRegex(SystemExit, "must be a JSON object"):
+            self.checker.require_catalog(robots, ["robot-manifest.schema.json"], label="robot schemas")
+
+    def test_rejects_extra_cli_arguments(self):
+        import subprocess
+        import sys
+
+        script = (
+            "import runpy, sys\n"
+            f"sys.path.insert(0, {str(ROOT / 'python')!r})\n"
+            f"sys.argv = [{str(ROOT / 'tooling/installed_archive.py')!r}, '{{}}', '{{}}', '{{}}']\n"
+            "runpy.run_path(sys.argv[0], run_name='__main__')\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", script],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Usage:", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
