@@ -128,9 +128,10 @@ test('PR preview and release bundle restore use matching immutable action pins',
 
   assert.match(previewsText, /- Verify/);
   assert.equal(actionPin(previewsText, 'resolve-latest-release'), publisher);
+  assert.equal(actionPin(previewsText, 'build-manual'), publisher);
   assert.equal(actionPin(previewsText, 'publish-pr-previews'), publisher);
   assert.match(previewsText, /preview-workflow: verify\.yml/);
-  assert.match(previewsText, /release-workflow: release\.yml/);
-  assert.match(previewsText, /allow-missing-release-bundle: 'true'/);
+  assert.match(previewsText, /main-dir: artifacts\/manual\/html/);
+  assert.doesNotMatch(previewsText, /release-workflow:/);
   assert.match(previewsText, /steps\.assemble\.outputs\.published == 'true'/);
 });
