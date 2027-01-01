@@ -342,6 +342,22 @@ function onOneSide(a, b, box, tol) {
   });
 }
 
+// Revision 0.6.0: the whole finish line, swept 1.0 m along its outward normal, lies on one
+// level floor box. The swept region is convex, so containing its four corners contains it all.
+const FINISH_LINE_SUPPORT_M = 1.0;
+
+function supportsFinishLine(a, b, floor) {
+  if (floor.type !== undefined && floor.type !== 'box') return false;
+  if (Math.abs(floor.centre[2] + floor.size[2] / 2) > EPS) return false;
+  const d = sub(b, a), length = len(d);
+  const normal = [d[1] / length, -d[0] / length];
+  const corners = [a, b].flatMap(p => [
+    p, [p[0] + normal[0] * FINISH_LINE_SUPPORT_M, p[1] + normal[1] * FINISH_LINE_SUPPORT_M],
+  ]);
+  return corners.every(p => [0, 1].every(k =>
+    Math.abs(p[k] - floor.centre[k]) <= floor.size[k] / 2 + EPS));
+}
+
 // Call after world-boundaries.schema.json validation. endpoints names the endpoint segments
 // (entrance and exit, or every traversal's from and finish); each needs its own floor-edge.
 // Returns [{rule, subject}].
@@ -367,18 +383,26 @@ export function boundaryErrors(world, endpoints) {
   const walls = world.geometry.filter(g => g.role === 'wall'), floors = world.geometry.filter(g => g.role === 'floor');
   const places = Object.fromEntries(world.places.map(p => [p.name, p]));
   const floorEdges = new Set();
+  const finishes = new Set(Array.isArray(world.traversals) ? world.traversals.map(t => t.finish) : ['exit']);
   for (const edge of boundaryEdges(world)) {
     if (edge.kind === 'wall') {
       if (!wallCovers(edge.start, edge.end, walls, tol)) errors.push({ rule: 'wall-edge-off-wall', subject: edge.name });
       continue;
     }
     floorEdges.add(edge.name);
-    if (!floors.some(f => onOneSide(edge.start, edge.end, f, tol))) errors.push({ rule: 'floor-edge-off-floor', subject: edge.name });
+    const finish = edge.kind === 'finish-line';
+    if (finish) {
+      if (world.specification?.world_contract_revision !== '0.6.0') errors.push({ rule: 'finish-line-revision', subject: edge.name });
+      if (!finishes.has(edge.name)) errors.push({ rule: 'finish-line-not-finish', subject: edge.name });
+      if (!floors.some(f => supportsFinishLine(edge.start, edge.end, f))) errors.push({ rule: 'finish-line-unsupported', subject: edge.name });
+    } else if (!floors.some(f => onOneSide(edge.start, edge.end, f, tol))) {
+      errors.push({ rule: 'floor-edge-off-floor', subject: edge.name });
+    }
     const segment = places[edge.name];
     if (segment?.type === 'segment') {
       const order = (p, q) => p[0] - q[0] || p[1] - q[1];
       const ends = segment.points.map(xy).sort(order), mine = [edge.start, edge.end].sort(order);
-      if (ends.some((p, k) => len(sub(p, mine[k])) > tol)) errors.push({ rule: 'floor-edge-off-segment', subject: edge.name });
+      if (ends.some((p, k) => len(sub(p, mine[k])) > tol)) errors.push({ rule: finish ? 'finish-line-off-segment' : 'floor-edge-off-segment', subject: edge.name });
     }
   }
   for (const name of [...new Set(endpoints)].sort()) {
