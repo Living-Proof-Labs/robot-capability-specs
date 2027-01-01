@@ -56,7 +56,13 @@ tasks:
     desc: Build the repository manual (shared build-manual interface)
     cmds:
       - task -t Taskfile.runtime.yml docs
+    env:
+      MANUAL_RUN_ID: '{{.MANUAL_RUN_ID | default .GITHUB_RUN_ID}}'
+      MANUAL_RUN_ATTEMPT: '{{.MANUAL_RUN_ATTEMPT | default .GITHUB_RUN_ATTEMPT}}'
   manual:verify:
     desc: Build and browser-test the repository manual (shared build-manual interface)
     cmds:
       - task -t Taskfile.runtime.yml test:docs
+    env:
+      MANUAL_RUN_ID: '{{.MANUAL_RUN_ID | default .GITHUB_RUN_ID}}'
+      MANUAL_RUN_ATTEMPT: '{{.MANUAL_RUN_ATTEMPT | default .GITHUB_RUN_ATTEMPT}}'
