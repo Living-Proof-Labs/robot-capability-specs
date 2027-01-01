@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Living-Proof-Labs/robot-capability-specs/specs/worlds/world-boundaries.schema.json",
   "title": "livingproof-world-boundaries/0.1",
-  "description": "The trial boundaries every world conforming to world contract revision 0.5.0 declares: the closed floor region a trial is locked to, as named wall and floor-edge edges. Other world fields are allowed and checked by the layout schemas. The rules a schema cannot express (a simple counterclockwise polygon, edges on the world's walls and floor, a floor-edge for each endpoint segment, poses inside) are in the world contract README section 'Trial boundaries'.",
+  "description": "The trial boundaries every world conforming to world contract revision 0.5.0 or 0.6.0 declares: the closed floor region a trial is locked to, as named wall and floor-edge edges. Other world fields are allowed and checked by the layout schemas. The rules a schema cannot express (a simple counterclockwise polygon, edges on the world's walls and floor, a floor-edge for each endpoint segment, poses inside) are in the world contract README section 'Trial boundaries'.",
   "type": "object",
   "required": [
     "boundaries"
@@ -25,7 +25,7 @@
           }
         },
         "edges": {
-          "description": "One edge per vertex, in the same order. A wall edge is the inner face of a wall. A floor-edge is an open edge of the floor.",
+          "description": "One edge per vertex, in the same order. A wall edge is the inner face of a wall. A floor-edge is an open edge of the floor. A finish-line (revision 0.6.0) is an open trial boundary on supported floor.",
           "type": "array",
           "minItems": 3,
           "items": {
@@ -42,7 +42,8 @@
               "kind": {
                 "enum": [
                   "wall",
-                  "floor-edge"
+                  "floor-edge",
+                  "finish-line"
                 ]
               }
             }

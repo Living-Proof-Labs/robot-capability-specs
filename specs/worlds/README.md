@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# World contract, revision 0.5.0
+# World contract, revision 0.6.0
 
 Copyright 2026 Living Proof Labs contributors. [Apache-2.0](../../LICENSE).
 
@@ -138,9 +138,9 @@ the floor that a trial is locked to. It must meet
   tolerance anywhere along it is refused. A `floor-edge` is an open edge of the floor
   and lies along one side of one floor box: both its ends are within the tolerance of
   that same side, so an edge that cuts across a corner of the box is refused. Walls and floor edges both bound the trial.
-- Each endpoint segment has a `floor-edge` of the same name that matches its two points:
+- Each endpoint segment has an open edge of the same name that matches its two points:
   `entrance` and `exit` in a layout 0.1 world, and every traversal's `from` and `finish`
-  in a layout 0.2 world. The region is still declared explicitly and is never derived
+  in a layout 0.2 world. It is a `floor-edge`, or, from revision 0.6.0, a `finish-line` where that revision allows one. The region is still declared explicitly and is never derived
   from segment places.
 - Every pose place is strictly inside the region. Every route point is inside it or on
   its boundary.
@@ -163,6 +163,33 @@ Worlds released before this revision keep their bytes and their earlier contract
 revision. A world adopts revision 0.5.0 in a new content version. Publish this catalog
 revision first. Then livingproof-worlds pins it and publishes the bounded content
 versions, and the scenarios move to them.
+
+## Supported finish lines (revision 0.6.0)
+
+Revision 0.6.0 keeps every rule of revision 0.5.0 and adds one boundary edge kind,
+`finish-line`: an open trial boundary that lies on supported floor.
+A `floor-edge` remains a real physical drop-off. A traversal's `finish` in layout 0.2,
+and the `exit` in layout 0.1, may be either `floor-edge` or `finish-line`. Any other
+edge declared as `finish-line` is refused.
+
+For an edge from `a` to `b`, the outward normal is the unit vector to the right of
+`b - a`, because the trial region is counterclockwise. Sweeping every point of the
+segment 1.0 m along that outward normal stays within the same floor box, whose top is
+at `z = 0`. Separate adjoining boxes do not combine to provide this support.
+`boundaryErrors` refuses a `finish-line` when this support is missing, including a
+drop-off less than 1.0 m beyond any part of it. The 1.0 m minimum allows only
+floating-point rounding; a drop-off exactly 1.0 m beyond the line is allowed. The trial
+region itself does not extend with the floor.
+
+A world uses `finish-line` only when its `specification.world_contract_revision` is
+`0.6.0`. Revision 0.6.0 also allows endpoints to remain `floor-edge`. Worlds released
+under earlier revisions keep their bytes and contract revisions; bounded revision 0.5.0
+worlds remain valid. Adopt revision 0.6.0 in a new content version after publishing this
+catalog revision.
+
+Termination and grading are unchanged: the trial ends as `mission-done` at the moment
+the robot's base reaches or crosses the finish, and leaving through any other edge is
+`left-world`. Falls, contacts and wrong exits are graded as before.
 
 ## Unsupported features
 
