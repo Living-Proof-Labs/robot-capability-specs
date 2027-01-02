@@ -19,14 +19,14 @@ const compile = p => new Ajv2020({ allErrors: true, strict: true, strictRequired
 const isError = e => e instanceof ScenarioParameterError && e.status === 'ERROR';
 
 const SCENARIOS = [
-  { id: 'walk-hallway-coaming-step-over', world: '0.3.0', sill: { name: 'coaming', role: 'coaming', height: 0.30, span: 1.5 }, jambs: null },
-  { id: 'walk-hallway-threshold-5cm', world: '0.4.0', sill: { name: 'threshold', role: 'threshold', height: 0.05, span: 1.5 }, jambs: null },
-  { id: 'walk-hallway-threshold-15cm', world: '0.5.0', sill: { name: 'threshold', role: 'threshold', height: 0.15, span: 1.5 }, jambs: null },
-  { id: 'walk-hallway-doorway-90cm', world: '0.6.0', sill: null, jambs: 0.9 },
-  { id: 'walk-hallway-doorway-80cm', world: '0.7.0', sill: null, jambs: 0.8 },
-  { id: 'walk-hallway-watertight-doorway', world: '0.8.0', sill: { name: 'coaming', role: 'coaming', height: 0.30, span: 0.8 }, jambs: 0.8 },
+  { id: 'walk-hallway-coaming-step-over', world: '0.10.0', sill: { name: 'coaming', role: 'coaming', height: 0.30, span: 1.5 }, jambs: null },
+  { id: 'walk-hallway-threshold-5cm', world: '0.11.0', sill: { name: 'threshold', role: 'threshold', height: 0.05, span: 1.5 }, jambs: null },
+  { id: 'walk-hallway-threshold-15cm', world: '0.12.0', sill: { name: 'threshold', role: 'threshold', height: 0.15, span: 1.5 }, jambs: null },
+  { id: 'walk-hallway-doorway-90cm', world: '0.13.0', sill: null, jambs: 0.9 },
+  { id: 'walk-hallway-doorway-80cm', world: '0.14.0', sill: null, jambs: 0.8 },
+  { id: 'walk-hallway-watertight-doorway', world: '0.15.0', sill: { name: 'coaming', role: 'coaming', height: 0.30, span: 0.8 }, jambs: 0.8 },
 ];
-const BASE = json('test/fixtures/worlds/hallway-open-0.2.0.world.json');
+const BASE = json('test/fixtures/worlds/hallway-open-0.9.0.world.json');
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 
 for (const s of SCENARIOS) {
@@ -44,13 +44,14 @@ for (const s of SCENARIOS) {
     assert.ok(paramValidate(p), JSON.stringify(paramValidate.errors));
     assert.ok(descValidate(d), JSON.stringify(descValidate.errors));
     assert.deepEqual(referenceErrors(p), []);
-    assert.deepEqual(p.scenario, { id: s.id, revision: '0.1.0' });
+    assert.deepEqual(p.scenario, { id: s.id, revision: '0.2.0' });
     assert.deepEqual(p.scenario, d.scenario);
     assert.deepEqual(p.world, { id: world.id, content_version: world.content_version });
     assert.equal(d.world.content_version, s.world);
     assert.equal('command' in p, false);
     assert.equal(source.sha256, digest(WORLD_PATH));
     assert.equal(source.fixture, WORLD_PATH);
+    assert.equal(source.manifest_sha256, digest(`test/fixtures/worlds/hallway-open-${s.world}.release.json`));
     assert.equal(world.format, 'livingproof-world/0.4');
     assert.deepEqual(boundaryErrors(world, ['entrance', 'exit']), []);
     assert.equal(routeLength(world, p.places), 5.5);
@@ -66,7 +67,7 @@ for (const s of SCENARIOS) {
     assert.doesNotMatch(readme, /identical[- ]trials?|trial_policy|run_rule|"count"\s*:/i);
   });
 
-  test(`${s.id}: hallway-open ${s.world} keeps the 0.2.0 hallway and adds only its own single feature`, () => {
+  test(`${s.id}: hallway-open ${s.world} keeps the 0.9.0 hallway and adds only its own single feature`, () => {
     const world = json(WORLD_PATH);
     const base = new Map(BASE.geometry.map(g => [g.name, g]));
     for (const [name, g] of base) assert.deepEqual(world.geometry.find(x => x.name === name), g, `${name} unchanged`);

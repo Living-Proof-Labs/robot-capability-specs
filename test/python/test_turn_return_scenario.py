@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Python conformance tests for walk-hallway-turn-return 0.1.0 (specs #64)."""
+"""Python conformance tests for walk-hallway-turn-return 0.2.0 (specs #64)."""
 
 import copy
 import json
@@ -15,7 +15,7 @@ from livingproof_scenario_parameters import (
 
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / 'specs' / 'scenarios' / 'walk-hallway-turn-return'
-WORLD_PATH = ROOT / 'test' / 'fixtures' / 'worlds' / 'hallway-open-0.2.0.world.json'
+WORLD_PATH = ROOT / 'test' / 'fixtures' / 'worlds' / 'hallway-open-0.9.0.world.json'
 
 
 def load(path: Path):

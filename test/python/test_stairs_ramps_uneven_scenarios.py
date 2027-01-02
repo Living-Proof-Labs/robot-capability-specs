@@ -14,13 +14,13 @@ from livingproof_scenario_parameters import (  # noqa: E402
 )
 
 SCENARIOS = {
-    'climb-stairs-straight': ('stairs-straight', '0.1.0', 5.5, 49.0),
-    'descend-stairs-straight': ('stairs-straight', '0.1.0', 5.5, 49.0),
-    'walk-ramp-ada-incline': ('ramp-ada', '0.1.0', 7.5, 65.0),
-    'walk-ramp-ada-decline': ('ramp-ada', '0.1.0', 7.5, 65.0),
-    'walk-ramp-industrial-incline': ('ramp-industrial', '0.1.0', 7.5, 65.0),
-    'hold-ramp-industrial-slope': ('ramp-industrial', '0.1.0', 7.5, 70.0),
-    'walk-floor-uneven': ('floor-uneven', '0.1.0', 5.5, 49.0),
+    'climb-stairs-straight': ('stairs-straight', '0.2.0', 5.5, 49.0),
+    'descend-stairs-straight': ('stairs-straight', '0.2.0', 5.5, 49.0),
+    'walk-ramp-ada-incline': ('ramp-ada', '0.2.0', 7.5, 65.0),
+    'walk-ramp-ada-decline': ('ramp-ada', '0.2.0', 7.5, 65.0),
+    'walk-ramp-industrial-incline': ('ramp-industrial', '0.2.0', 7.5, 65.0),
+    'hold-ramp-industrial-slope': ('ramp-industrial', '0.2.0', 7.5, 70.0),
+    'walk-floor-uneven': ('floor-uneven', '0.2.0', 5.5, 49.0),
 }
 
 

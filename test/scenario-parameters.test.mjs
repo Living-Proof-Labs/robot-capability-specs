@@ -13,7 +13,7 @@ import { boundaryErrors } from '../tooling/world-layout.mjs';
 
 const SCHEMA = 'specs/scenarios/scenario-parameters.schema.json';
 const HALLWAY = 'specs/scenarios/walk-hallway/';
-const HALLWAY_OPEN = 'test/fixtures/worlds/hallway-open-0.2.0.world.json';
+const HALLWAY_OPEN = 'test/fixtures/worlds/hallway-open-0.9.0.world.json';
 const EXAMPLES = 'specs/robots/examples/unitree-g1/';
 const json = async path => JSON.parse(await readFile(path, 'utf8'));
 const validator = async () =>
@@ -209,11 +209,11 @@ test('rounding matches Python round() on ties, and quantizing rounds half up fro
   assert.throws(() => roundHalfEvenBinary(Infinity, 4), isError);
 });
 
-test('walk-hallway pins the released bounded world it loads and ends at its exit floor edge', async () => {
+test('walk-hallway pins the released bounded world it loads and ends at its exit finish line', async () => {
   const p = await json(HALLWAY + 'parameters.json');
   const d = await json(HALLWAY + 'description.json');
   const source = await json(HALLWAY + 'world-source.json');
-  const release = 'test/fixtures/worlds/hallway-open-0.2.0.release.json';
+  const release = 'test/fixtures/worlds/hallway-open-0.9.0.release.json';
   const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
   const world = await json(HALLWAY_OPEN);
   assert.deepEqual(p.world, { id: world.id, content_version: world.content_version });
@@ -222,16 +222,16 @@ test('walk-hallway pins the released bounded world it loads and ends at its exit
   assert.equal(source.manifest_sha256, digest(release));
   assert.equal((await json(release)).files['world.json'], source.sha256);
   assert.deepEqual(boundaryErrors(world, ['entrance', 'exit']), []);
-  // The exit place must be a floor edge of the world's declared boundaries (livingproof-verifier#73).
+  // The exit place must be a supported finish line of the world's declared boundaries (livingproof-worlds#143).
   const exitKind = w => w.boundaries?.edges.find(e => e.name === p.places.exit)?.kind;
-  assert.equal(exitKind(world), 'floor-edge');
+  assert.equal(exitKind(world), 'finish-line');
   const walled = structuredClone(world);
   walled.boundaries.edges.find(e => e.name === p.places.exit).kind = 'wall';
-  assert.notEqual(exitKind(walled), 'floor-edge');
+  assert.notEqual(exitKind(walled), 'finish-line');
   assert.notDeepEqual(boundaryErrors(walled, ['entrance', 'exit']), []);
   const unbounded = structuredClone(world);
   delete unbounded.boundaries;
-  assert.notEqual(exitKind(unbounded), 'floor-edge');
+  assert.notEqual(exitKind(unbounded), 'finish-line');
 });
 
 test('the example manifests name scenario revisions and worlds the catalog holds', async () => {

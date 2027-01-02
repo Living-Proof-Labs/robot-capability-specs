@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Step over a 15 cm raised threshold, scenario 0.1.0
+# Step over a 15 cm raised threshold, scenario 0.2.0
 
 Copyright 2026 Living Proof Labs contributors. [Apache-2.0](../../../LICENSE).
 
 Real-world situation: a raised 0.15 m threshold, such as a kerb-height sill at a building entrance, a plant-room door or a bund wall crossing. The robot starts at `spawn-entrance` of the
-straight hallway world `hallway-open` 0.5.0 and walks to the `exit`, dealing with this one
+straight hallway world `hallway-open` 0.12.0 and walks to the `exit`, dealing with this one
 feature on the way. Each scenario in this set focuses on a single doorway or threshold
 feature, so results form a capability curve rather than an obstacle course.
 
-The world is `hallway-open` content version 0.5.0 in format `livingproof-world/0.4`
-([world-source.json](world-source.json)). Its bytes are pinned as the catalog fixture
-`test/fixtures/worlds/hallway-open-0.5.0.world.json`
-until `livingproof-worlds` releases it. Acceptance is machine-readable in
+The world is `hallway-open` content version 0.12.0 in format `livingproof-world/0.4`
+(world contract 0.6.0) from [livingproof-worlds v2.7.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v2.7.0)
+([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/a47cb7eaee53f25f5de7f97d0eb03ae4e65a2b1e); [world-source.json](world-source.json)). Its bytes are pinned as
+the catalog fixture `test/fixtures/worlds/hallway-open-0.12.0.world.json`. Acceptance is machine-readable in
 [parameters.json](parameters.json), using `livingproof-scenario-parameters/0.1` extended
 with the terrain checks `threshold-crossing` and `hazard-contacts`. Formats are defined in
 [robot and configuration profiles](../../robots/README.md); terms in the
@@ -21,12 +21,12 @@ with the terrain checks `threshold-crossing` and `hazard-contacts`. Formats are 
 
 | Feature | Geometry | Size and position |
 | --- | --- | --- |
-| Hallway | `floor`, `wall-left`, `wall-right` | As `hallway-open` 0.2.0: 6.00 m long, 1.50 m clear width, 2.50 m walls |
+| Hallway | `floor`, `wall-left`, `wall-right` | As `hallway-open` 0.9.0: 6.00 m trial region (floor extends 1.00 m beyond `exit` as a `finish-line`), 1.50 m clear width, 2.50 m walls |
 | Threshold | `threshold` (role `threshold`) | 0.15 m tall × 0.10 m thick along `x` (`x ∈ [-0.05, 0.05]`), 1.50 m across `y`, standing on the floor |
 
-`spawn-centre` of `hallway-open` 0.2.0 is omitted because it lies where the feature stands.
+`spawn-centre` of `hallway-open` 0.9.0 is omitted because it lies where the feature stands.
 Named places `entrance`, `exit`, `passage`, `passage-centreline`, `spawn-entrance` and
-`spawn-exit`, and the trial boundaries, are unchanged from 0.2.0.
+`spawn-exit`, and the trial boundaries, are unchanged from 0.9.0.
 
 ## Evaluators
 

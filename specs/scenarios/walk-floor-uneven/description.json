@@ -1,9 +1,9 @@
 {
-  "$comment": "Description for walk-floor-uneven 0.1.0 on floor-uneven 0.1.0. world-source.json identifies the pinned world draft. Text only; README.md stays normative.",
+  "$comment": "Description for walk-floor-uneven 0.2.0 on floor-uneven 0.2.0. world-source.json identifies the released world provenance. Text only; README.md stays normative.",
   "format": "livingproof-scenario-description/0.1",
   "scenario": {
     "id": "walk-floor-uneven",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "mission": {
     "title": "Walk across an uneven floor with scattered debris",
@@ -35,7 +35,7 @@
   },
   "world": {
     "id": "floor-uneven",
-    "content_version": "0.1.0",
+    "content_version": "0.2.0",
     "title": "Straight corridor with uneven floor bumps and scattered debris",
     "description": "One straight 1.50 m wide walled corridor, 6.00 m long, with 2.50 m walls, two low walkable floor bumps (0.02 m and 0.03 m step plates), and three staggered low floor debris obstacles (0.06 m to 0.08 m tall).",
     "dimensions": {

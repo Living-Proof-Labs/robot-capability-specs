@@ -15,8 +15,8 @@ import { boundaryErrors, routeLength } from '../tooling/world-layout.mjs';
 const json = p => JSON.parse(readFileSync(p, 'utf8'));
 const digest = p => createHash('sha256').update(readFileSync(p)).digest('hex');
 const DIR = 'specs/scenarios/walk-hallway-turn-return/';
-const WORLD_PATH = 'test/fixtures/worlds/hallway-open-0.2.0.world.json';
-const MANIFEST_PATH = 'test/fixtures/worlds/hallway-open-0.2.0.release.json';
+const WORLD_PATH = 'test/fixtures/worlds/hallway-open-0.9.0.world.json';
+const MANIFEST_PATH = 'test/fixtures/worlds/hallway-open-0.9.0.release.json';
 const compile = p => new Ajv2020({ allErrors: true, strict: true, strictRequired: false }).compile(json(p));
 const isError = e => e instanceof ScenarioParameterError && e.status === 'ERROR';
 
@@ -31,7 +31,7 @@ test('walk-hallway-turn-return: v0.2 schemas validate and match world provenance
   assert.ok(paramValidate(p), JSON.stringify(paramValidate.errors));
   assert.ok(descValidate(d), JSON.stringify(descValidate.errors));
   assert.deepEqual(referenceErrors(p), []);
-  assert.deepEqual(p.scenario, { id: 'walk-hallway-turn-return', revision: '0.1.0' });
+  assert.deepEqual(p.scenario, { id: 'walk-hallway-turn-return', revision: '0.2.0' });
   assert.deepEqual(p.scenario, d.scenario);
   assert.deepEqual(p.world, { id: world.id, content_version: world.content_version });
   assert.equal('command' in p, false);

@@ -1,12 +1,11 @@
 {
   "repository": "Living-Proof-Labs/livingproof-worlds",
-  "status": "draft: not yet released in livingproof-worlds",
+  "tag": "v2.7.0",
+  "commit": "a47cb7eaee53f25f5de7f97d0eb03ae4e65a2b1e",
+  "path": "worlds/hallway-open/0.11.0/world.json",
+  "sha256": "0fb4d3a487b25e96620081166a21e3c2cf7c1dbbca780da8f42fdf94854803f5",
+  "manifest_path": "worlds/hallway-open/0.11.0/release.json",
+  "manifest_sha256": "f709966ec453b4404f300e98ebcab3150c0b95c65341f0844c5dc7800131d6fe",
   "format": "livingproof-world/0.4",
-  "path": "worlds/hallway-open/0.4.0/world.json",
-  "fixture": "test/fixtures/worlds/hallway-open-0.4.0.world.json",
-  "sha256": "782fb939e656f619012b87da570959cabc4213049dde19f7922baa7f1db5bb6a",
-  "schema_release": {
-    "tag": "v2.3.0",
-    "commit": "5905f936efac3474f2476e0fc9079a5e0ca2bf88"
-  }
+  "fixture": "test/fixtures/worlds/hallway-open-0.11.0.world.json"
 }

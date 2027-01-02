@@ -1,13 +1,13 @@
 {
-  "$comment": "Machine-readable acceptance for walk-floor-uneven 0.1.0 on floor-uneven 0.1.0 (specs #224). The README Acceptance table states the same rules; the catalog tests keep them equal.",
+  "$comment": "Machine-readable acceptance for walk-floor-uneven 0.2.0 on floor-uneven 0.2.0 (specs #224). The README Acceptance table states the same rules; the catalog tests keep them equal.",
   "format": "livingproof-scenario-parameters/0.1",
   "scenario": {
     "id": "walk-floor-uneven",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "world": {
     "id": "floor-uneven",
-    "content_version": "0.1.0"
+    "content_version": "0.2.0"
   },
   "places": {
     "start": "spawn-entrance",

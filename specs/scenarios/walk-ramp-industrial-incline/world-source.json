@@ -1,12 +1,11 @@
 {
   "repository": "Living-Proof-Labs/livingproof-worlds",
-  "status": "draft: not yet released in livingproof-worlds",
+  "tag": "v2.7.0",
+  "commit": "a47cb7eaee53f25f5de7f97d0eb03ae4e65a2b1e",
+  "path": "worlds/ramp-industrial/0.2.0/world.json",
+  "sha256": "a9cf662aacef5de568f6f089fe23177491e1c02dd1067f10fc11fbb0d8f50bf9",
+  "manifest_path": "worlds/ramp-industrial/0.2.0/release.json",
+  "manifest_sha256": "c175d5ef99fac19b9a0a7030c9a9cdc83c6f7bd51174ad8a725b37abd53719b7",
   "format": "livingproof-world/0.4",
-  "path": "worlds/ramp-industrial/0.1.0/world.json",
-  "fixture": "test/fixtures/worlds/ramp-industrial-0.1.0.world.json",
-  "sha256": "fe842601ef7c7bc26960df426887d49094a421e09d2a8200b567ffbe3b4055ff",
-  "schema_release": {
-    "tag": "v2.3.0",
-    "commit": "5905f936efac3474f2476e0fc9079a5e0ca2bf88"
-  }
+  "fixture": "test/fixtures/worlds/ramp-industrial-0.2.0.world.json"
 }

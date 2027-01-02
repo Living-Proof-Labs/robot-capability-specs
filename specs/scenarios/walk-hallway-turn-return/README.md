@@ -1,15 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Walk the straight hallway, turn around, and return, scenario 0.1.0
+# Walk the straight hallway, turn around, and return, scenario 0.2.0
 
 Copyright 2026 Living Proof Labs contributors. [Apache-2.0](../../../LICENSE).
 
-The robot walks down the straight open hallway world `hallway-open` 0.2.0 from
+The robot walks down the straight open hallway world `hallway-open` 0.9.0 from
 `spawn-entrance` to the far-end `turn-region`, rotates approximately 180 degrees
 inside `turn-region` within the 1.50 m clear width, and walks forward in its
 body frame back to `return-region`, all in one continuous execution with no
 teleport, reset, or stitched separate runs.
 
-This scenario reuses the released `hallway-open` 0.2.0 geometry unchanged
+This scenario reuses the released `hallway-open` 0.9.0 geometry unchanged
 ([world-source.json](world-source.json)). Scenario-defined regions live in
 [parameters.json](parameters.json), using the
 [`livingproof-scenario-parameters/0.2`](../scenario-parameters-v0.2.schema.json)
@@ -27,15 +27,15 @@ the [glossary](../../../docs/glossary.md).
 
 ## World reuse and scenario-defined regions
 
-This scenario runs in `hallway-open` content version 0.2.0 from
-[livingproof-worlds v2.0.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v2.0.0)
-([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/c8dc39c0855119acb9571772ed76d940c6829729)).
+This scenario runs in `hallway-open` content version 0.9.0 from
+[livingproof-worlds v2.7.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v2.7.0)
+([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/a47cb7eaee53f25f5de7f97d0eb03ae4e65a2b1e)).
 No world files are added or edited.
 
 | Place or region | Source | World coordinates (m) | Role |
 | --- | --- | --- | --- |
-| `spawn-entrance` | `hallway-open` 0.2.0 | `[-2.5, 0.0, 0.0]`, yaw `0°` | Nominal start pose facing `+x` |
-| `passage-centreline` | `hallway-open` 0.2.0 | `[[-3.0, 0.0, 0.0], [3.0, 0.0, 0.0]]` | Reference polyline for `route_length` and `lateral_limit` |
+| `spawn-entrance` | `hallway-open` 0.9.0 | `[-2.5, 0.0, 0.0]`, yaw `0°` | Nominal start pose facing `+x` |
+| `passage-centreline` | `hallway-open` 0.9.0 | `[[-3.0, 0.0, 0.0], [3.0, 0.0, 0.0]]` | Reference polyline for `route_length` and `lateral_limit` |
 | `turn-region` | scenario data | `x ∈ [1.5, 3.0]`, `y ∈ [-0.75, 0.75]` | Far-end 1.50 m × 1.50 m region where outbound arrives and the turnaround completes |
 | `return-region` | scenario data | `x ∈ [-3.0, -1.5]`, `y ∈ [-0.75, 0.75]` | Start-end 1.50 m × 1.50 m region where the forward return completes |
 
@@ -135,7 +135,7 @@ follow-up scenarios can reuse them without simulator changes:
 ## Status
 
 Catalog conformance tests cover schema validation, region containment inside
-`hallway-open` 0.2.0, reference validation, and JS/Python parameter parity.
+`hallway-open` 0.9.0, reference validation, and JS/Python parameter parity.
 Evaluator implementation lives in `livingproof-evaluator-scenario`. Robot
 adapters do not yet declare `walk-hallway-turn-return` support, and no robot
 `PASS` is claimed. Real simulated runs across Unitree G1, Unitree Go1, and

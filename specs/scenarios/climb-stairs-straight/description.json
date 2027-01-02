@@ -1,9 +1,9 @@
 {
-  "$comment": "Description for climb-stairs-straight 0.1.0 on stairs-straight 0.1.0. world-source.json identifies the pinned world draft. Text only; README.md stays normative.",
+  "$comment": "Description for climb-stairs-straight 0.2.0 on stairs-straight 0.2.0. world-source.json identifies the released world provenance. Text only; README.md stays normative.",
   "format": "livingproof-scenario-description/0.1",
   "scenario": {
     "id": "climb-stairs-straight",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "mission": {
     "title": "Climb a straight flight of stairs",
@@ -35,7 +35,7 @@
   },
   "world": {
     "id": "stairs-straight",
-    "content_version": "0.1.0",
+    "content_version": "0.2.0",
     "title": "Straight flight of stairs with raised landing",
     "description": "One straight 1.50 m wide walled stairwell, 6.00 m long, with 2.50 m walls and four 0.17 m risers (three 0.28 m treads plus a 0.68 m elevated top landing), pure axis-aligned boxes.",
     "dimensions": {
