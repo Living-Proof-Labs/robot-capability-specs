@@ -19,13 +19,13 @@ const compile = p => new Ajv2020({ allErrors: true, strict: true, strictRequired
 const isError = e => e instanceof ScenarioParameterError && e.status === 'ERROR';
 
 const SCENARIOS = [
-  { id: 'climb-stairs-straight', world: 'stairs-straight', ver: '0.1.0', routeLen: 5.5, timeLimit: 49, endpoints: ['end-bottom', 'end-top'], extraCheck: 'landing-reached' },
-  { id: 'descend-stairs-straight', world: 'stairs-straight', ver: '0.1.0', routeLen: 5.5, timeLimit: 49, endpoints: ['end-bottom', 'end-top'], extraCheck: null },
-  { id: 'walk-ramp-ada-incline', world: 'ramp-ada', ver: '0.1.0', routeLen: 7.5, timeLimit: 65, endpoints: ['end-bottom', 'end-top'], extraCheck: 'landing-reached' },
-  { id: 'walk-ramp-ada-decline', world: 'ramp-ada', ver: '0.1.0', routeLen: 7.5, timeLimit: 65, endpoints: ['end-bottom', 'end-top'], extraCheck: null },
-  { id: 'walk-ramp-industrial-incline', world: 'ramp-industrial', ver: '0.1.0', routeLen: 7.5, timeLimit: 65, endpoints: ['end-bottom', 'end-top'], extraCheck: 'landing-reached' },
-  { id: 'hold-ramp-industrial-slope', world: 'ramp-industrial', ver: '0.1.0', routeLen: 7.5, timeLimit: 70, endpoints: ['end-bottom', 'end-top'], extraCheck: 'slope-held', holdTime: 5 },
-  { id: 'walk-floor-uneven', world: 'floor-uneven', ver: '0.1.0', routeLen: 5.5, timeLimit: 49, endpoints: ['entrance', 'exit'], extraCheck: 'debris-contact' },
+  { id: 'climb-stairs-straight', world: 'stairs-straight', ver: '0.2.0', routeLen: 5.5, timeLimit: 49, endpoints: ['end-bottom', 'end-top'], extraCheck: 'landing-reached' },
+  { id: 'descend-stairs-straight', world: 'stairs-straight', ver: '0.2.0', routeLen: 5.5, timeLimit: 49, endpoints: ['end-bottom', 'end-top'], extraCheck: null },
+  { id: 'walk-ramp-ada-incline', world: 'ramp-ada', ver: '0.2.0', routeLen: 7.5, timeLimit: 65, endpoints: ['end-bottom', 'end-top'], extraCheck: 'landing-reached' },
+  { id: 'walk-ramp-ada-decline', world: 'ramp-ada', ver: '0.2.0', routeLen: 7.5, timeLimit: 65, endpoints: ['end-bottom', 'end-top'], extraCheck: null },
+  { id: 'walk-ramp-industrial-incline', world: 'ramp-industrial', ver: '0.2.0', routeLen: 7.5, timeLimit: 65, endpoints: ['end-bottom', 'end-top'], extraCheck: 'landing-reached' },
+  { id: 'hold-ramp-industrial-slope', world: 'ramp-industrial', ver: '0.2.0', routeLen: 7.5, timeLimit: 70, endpoints: ['end-bottom', 'end-top'], extraCheck: 'slope-held', holdTime: 5 },
+  { id: 'walk-floor-uneven', world: 'floor-uneven', ver: '0.2.0', routeLen: 5.5, timeLimit: 49, endpoints: ['entrance', 'exit'], extraCheck: 'debris-contact' },
 ];
 
 for (const s of SCENARIOS) {
@@ -43,14 +43,17 @@ for (const s of SCENARIOS) {
     assert.ok(paramValidate(p), JSON.stringify(paramValidate.errors));
     assert.ok(descValidate(d), JSON.stringify(descValidate.errors));
     assert.deepEqual(referenceErrors(p), []);
-    assert.deepEqual(p.scenario, { id: s.id, revision: '0.1.0' });
+    assert.deepEqual(p.scenario, { id: s.id, revision: '0.2.0' });
     assert.deepEqual(p.scenario, d.scenario);
     assert.deepEqual(p.world, { id: world.id, content_version: world.content_version });
     assert.equal(d.world.id, s.world);
     assert.equal(d.world.content_version, s.ver);
+    assert.ok(!d.mission.description.includes(`${s.world} 0.1.0`), `${s.id} mission description cites stale world version`);
+    assert.ok(d.mission.description.includes(`${s.world} ${s.ver}`), `${s.id} mission description missing ${s.world} ${s.ver}`);
     assert.equal('command' in p, false);
     assert.equal(source.sha256, digest(WORLD_PATH));
     assert.equal(source.fixture, WORLD_PATH);
+    assert.equal(source.manifest_sha256, digest(`test/fixtures/worlds/${s.world}-${s.ver}.release.json`));
     assert.equal(world.format, 'livingproof-world/0.4');
     assert.deepEqual(boundaryErrors(world, s.endpoints), []);
     assert.ok(Math.abs(routeLength(world, p.places) - s.routeLen) < 1e-12, `routeLength ${routeLength(world, p.places)} !== ${s.routeLen}`);

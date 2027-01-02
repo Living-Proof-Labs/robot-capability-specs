@@ -1,13 +1,13 @@
 {
-  "$comment": "Machine-readable acceptance for walk-hallway-coaming-step-over 0.1.0 on hallway-open 0.3.0 (specs #222). The README Acceptance table states the same rules; the catalog tests keep them equal.",
+  "$comment": "Machine-readable acceptance for walk-hallway-coaming-step-over 0.2.0 on hallway-open 0.10.0 (specs #222). The README Acceptance table states the same rules; the catalog tests keep them equal.",
   "format": "livingproof-scenario-parameters/0.1",
   "scenario": {
     "id": "walk-hallway-coaming-step-over",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "world": {
     "id": "hallway-open",
-    "content_version": "0.3.0"
+    "content_version": "0.10.0"
   },
   "places": {
     "start": "spawn-entrance",

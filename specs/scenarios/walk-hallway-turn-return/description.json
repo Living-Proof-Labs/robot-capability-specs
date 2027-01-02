@@ -1,9 +1,9 @@
 {
-  "$comment": "Description for walk-hallway-turn-return 0.1.0 on hallway-open 0.2.0. world-source.json identifies released provenance. Text only; README.md stays normative.",
+  "$comment": "Description for walk-hallway-turn-return 0.2.0 on hallway-open 0.9.0. world-source.json identifies released provenance. Text only; README.md stays normative.",
   "format": "livingproof-scenario-description/0.2",
   "scenario": {
     "id": "walk-hallway-turn-return",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "mission": {
     "title": "Walk the straight hallway, turn around, and return",
@@ -43,9 +43,9 @@
   },
   "world": {
     "id": "hallway-open",
-    "content_version": "0.2.0",
+    "content_version": "0.9.0",
     "title": "Open straight hallway",
-    "description": "One straight, empty hallway 1.50 m wide between the walls, 6.00 m long, with 2.50 m-high walls and open floor edges at entrance and exit. Reused unchanged with scenario-defined turn-region and return-region on the existing floor.",
+    "description": "One straight, empty hallway 1.50 m wide between the walls, 6.00 m long, with 2.50 m-high walls and an open floor edge at entrance and a supported finish line at exit. Reused unchanged with scenario-defined turn-region and return-region on the existing floor.",
     "dimensions": {
       "clear_width": {
         "value": 1.5,

@@ -1,13 +1,13 @@
 {
-  "$comment": "Machine-readable acceptance for hold-ramp-industrial-slope 0.1.0 on ramp-industrial 0.1.0 (specs #224). The README Acceptance table states the same rules; the catalog tests keep them equal.",
+  "$comment": "Machine-readable acceptance for hold-ramp-industrial-slope 0.2.0 on ramp-industrial 0.2.0 (specs #224). The README Acceptance table states the same rules; the catalog tests keep them equal.",
   "format": "livingproof-scenario-parameters/0.1",
   "scenario": {
     "id": "hold-ramp-industrial-slope",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "world": {
     "id": "ramp-industrial",
-    "content_version": "0.1.0"
+    "content_version": "0.2.0"
   },
   "places": {
     "start": "spawn-bottom",

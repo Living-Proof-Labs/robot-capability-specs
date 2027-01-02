@@ -1,13 +1,13 @@
 {
-  "$comment": "Description for descend-stairs-straight 0.1.0 on stairs-straight 0.1.0. world-source.json identifies the pinned world draft. Text only; README.md stays normative.",
+  "$comment": "Description for descend-stairs-straight 0.2.0 on stairs-straight 0.2.0. world-source.json identifies the released world provenance. Text only; README.md stays normative.",
   "format": "livingproof-scenario-description/0.1",
   "scenario": {
     "id": "descend-stairs-straight",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "mission": {
     "title": "Descend a straight flight of stairs",
-    "description": "The robot starts on the elevated top landing at spawn-top (z = 0.68 m) of stairs-straight 0.1.0, descends the four 0.17 m risers (0.28 m treads) to the ground floor, and crosses end-bottom without touching the side walls, straying past its route limit, or falling.",
+    "description": "The robot starts on the elevated top landing at spawn-top (z = 0.68 m) of stairs-straight 0.2.0, descends the four 0.17 m risers (0.28 m treads) to the ground floor, and crosses end-bottom without touching the side walls, straying past its route limit, or falling.",
     "success_criteria": [
       {
         "evaluator": "hallway-exit-reached",
@@ -31,7 +31,7 @@
   },
   "world": {
     "id": "stairs-straight",
-    "content_version": "0.1.0",
+    "content_version": "0.2.0",
     "title": "Straight flight of stairs with raised landing",
     "description": "One straight 1.50 m wide walled stairwell, 6.00 m long, with 2.50 m walls and four 0.17 m risers (three 0.28 m treads plus a 0.68 m elevated top landing), pure axis-aligned boxes.",
     "dimensions": {

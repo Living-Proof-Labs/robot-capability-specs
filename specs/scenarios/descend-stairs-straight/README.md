@@ -1,16 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Descend a straight flight of stairs, scenario 0.1.0
+# Descend a straight flight of stairs, scenario 0.2.0
 
 Copyright 2026 Living Proof Labs contributors. [Apache-2.0](../../../LICENSE).
 
 Real-world situation: descending a straight building or factory flight of stairs (four 0.17 m risers, 0.28 m treads) from a 0.68 m elevated landing back down to the ground floor. The robot starts at `spawn-top` of the
-world `stairs-straight` 0.1.0 and traverses to `end-bottom` along `route-down`, focusing on
+world `stairs-straight` 0.2.0 and traverses to `end-bottom` along `route-down`, focusing on
 this single task rather than a multi-challenge obstacle course.
 
-The world is `stairs-straight` content version 0.1.0 in format `livingproof-world/0.4`
-([world-source.json](world-source.json)). Its bytes are pinned as the catalog fixture
-`test/fixtures/worlds/stairs-straight-0.1.0.world.json`
-until `livingproof-worlds` releases it. Acceptance is machine-readable in
+The world is `stairs-straight` content version 0.2.0 in format `livingproof-world/0.4`
+(world contract 0.6.0) from [livingproof-worlds v2.7.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v2.7.0)
+([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/a47cb7eaee53f25f5de7f97d0eb03ae4e65a2b1e); [world-source.json](world-source.json)). Its bytes are pinned as
+the catalog fixture `test/fixtures/worlds/stairs-straight-0.2.0.world.json`. Acceptance is machine-readable in
 [parameters.json](parameters.json), using `livingproof-scenario-parameters/0.1`. Formats are
 defined in [robot and configuration profiles](../../robots/README.md); terms in the
 [glossary](../../../docs/glossary.md).
@@ -19,8 +19,8 @@ defined in [robot and configuration profiles](../../robots/README.md); terms in 
 
 | Feature | Geometry | Size and position |
 | --- | --- | --- |
-| Stairwell | `floor`, `wall-left`, `wall-right` | 6.00 m long, 1.50 m clear width, 2.50 m walls |
-| Top landing | `landing-top` (role `step`) | 2.58 m long × 1.50 m wide × 0.68 m tall (`x ∈ [0.42, 3.00]`), start `spawn-top` at `x = 2.5, z = 0.68` |
+| Stairwell | `floor`, `wall-left`, `wall-right` | 6.00 m trial region (floor 8.00 m long, extending 1.00 m beyond both `finish-line` ends), 1.50 m clear width, 2.50 m walls |
+| Top landing | `landing-top` (role `step`) | 3.58 m long × 1.50 m wide × 0.68 m tall (`x ∈ [0.42, 4.00]`, extending 1.00 m beyond `end-top`), start `spawn-top` at `x = 2.5, z = 0.68` |
 | Stairs | `stair-3`, `stair-2`, `stair-1` (role `step`) | Three 0.28 m treads descending in 0.17 m increments (0.51 m, 0.34 m, 0.17 m) to the `z = 0` floor |
 
 ## Evaluators
@@ -62,3 +62,5 @@ validation, and JavaScript and Python parameter parity. The terrain checks are i
 in `livingproof-evaluator-scenario` 2.7.0. Robot adapters do not yet declare
 `descend-stairs-straight` support, and no robot `PASS` is claimed. Qualification across Unitree G1,
 Unitree Go1 and Booster T1 in MuJoCo and Gazebo is tracked in `release-qualification`.
+
+Note on stair proof evidence: in the paired origin proofs for `livingproof-worlds#143` ([independent readback](https://github.com/Living-Proof-Labs/livingproof-worlds/issues/143#issuecomment-8296983952)), Unitree Go1 in MuJoCo exited `climb-stairs-straight` across the entrance `end-bottom` edge and fell before `end-bottom` in `descend-stairs-straight`, so the intended stair finish crossings remain unproven on that controller even though the supported finish-line geometry is validated.

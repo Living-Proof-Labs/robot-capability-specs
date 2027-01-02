@@ -1,16 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Walk up an ADA 1:12 ramp, scenario 0.1.0
+# Walk up an ADA 1:12 ramp, scenario 0.2.0
 
 Copyright 2026 Living Proof Labs contributors. [Apache-2.0](../../../LICENSE).
 
 Real-world situation: walking up an ADA 1:12 (4.76 deg, 8.33% grade) building accessibility ramp from the lower floor onto a raised top landing. The robot starts at `spawn-bottom` of the
-world `ramp-ada` 0.1.0 and traverses to `end-top` along `route-up`, focusing on
+world `ramp-ada` 0.2.0 and traverses to `end-top` along `route-up`, focusing on
 this single task rather than a multi-challenge obstacle course.
 
-The world is `ramp-ada` content version 0.1.0 in format `livingproof-world/0.4`
-([world-source.json](world-source.json)). Its bytes are pinned as the catalog fixture
-`test/fixtures/worlds/ramp-ada-0.1.0.world.json`
-until `livingproof-worlds` releases it. Acceptance is machine-readable in
+The world is `ramp-ada` content version 0.2.0 in format `livingproof-world/0.4`
+(world contract 0.6.0) from [livingproof-worlds v2.7.0](https://github.com/Living-Proof-Labs/livingproof-worlds/releases/tag/v2.7.0)
+([release commit](https://github.com/Living-Proof-Labs/livingproof-worlds/commit/a47cb7eaee53f25f5de7f97d0eb03ae4e65a2b1e); [world-source.json](world-source.json)). Its bytes are pinned as
+the catalog fixture `test/fixtures/worlds/ramp-ada-0.2.0.world.json`. Acceptance is machine-readable in
 [parameters.json](parameters.json), using `livingproof-scenario-parameters/0.1`. Formats are
 defined in [robot and configuration profiles](../../robots/README.md); terms in the
 [glossary](../../../docs/glossary.md).
@@ -19,9 +19,9 @@ defined in [robot and configuration profiles](../../robots/README.md); terms in 
 
 | Feature | Geometry | Size and position |
 | --- | --- | --- |
-| Corridor | `floor`, `wall-left`, `wall-right` | 8.00 m long, 1.50 m clear width, 2.50 m walls |
+| Corridor | `floor`, `wall-left`, `wall-right` | 8.00 m trial region (floor 10.00 m long, extending 1.00 m beyond both `finish-line` ends), 1.50 m clear width, 2.50 m walls |
 | ADA ramp | `ramp-ada` (role `ramp`, type `box`) | 3.60 m long × 1.50 m wide × 0.02 m thick, pitched +4.76 deg (1:12 grade) along `+x` |
-| Top landing | `landing-top` (role `step`) | 2.21 m long × 1.50 m wide × 0.3189 m tall, region `landing` (`x ∈ [2.0, 3.9], z = 0.3189`) |
+| Top landing | `landing-top` (role `step`) | 3.21 m long × 1.50 m wide × 0.3189 m tall (`x ∈ [1.79, 5.00]`, extending 1.00 m beyond `end-top`), region `landing` (`x ∈ [2.0, 3.9], z = 0.3189`) |
 
 ## Evaluators
 

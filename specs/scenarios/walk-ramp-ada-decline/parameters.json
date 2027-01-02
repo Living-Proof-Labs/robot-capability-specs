@@ -1,13 +1,13 @@
 {
-  "$comment": "Machine-readable acceptance for walk-ramp-ada-decline 0.1.0 on ramp-ada 0.1.0 (specs #224). The README Acceptance table states the same rules; the catalog tests keep them equal.",
+  "$comment": "Machine-readable acceptance for walk-ramp-ada-decline 0.2.0 on ramp-ada 0.2.0 (specs #224). The README Acceptance table states the same rules; the catalog tests keep them equal.",
   "format": "livingproof-scenario-parameters/0.1",
   "scenario": {
     "id": "walk-ramp-ada-decline",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "world": {
     "id": "ramp-ada",
-    "content_version": "0.1.0"
+    "content_version": "0.2.0"
   },
   "places": {
     "start": "spawn-top",

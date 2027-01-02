@@ -1,13 +1,13 @@
 {
-  "$comment": "Machine-readable acceptance for walk-hallway-watertight-doorway 0.1.0 on hallway-open 0.8.0 (specs #222). The README Acceptance table states the same rules; the catalog tests keep them equal.",
+  "$comment": "Machine-readable acceptance for walk-hallway-watertight-doorway 0.2.0 on hallway-open 0.15.0 (specs #222). The README Acceptance table states the same rules; the catalog tests keep them equal.",
   "format": "livingproof-scenario-parameters/0.1",
   "scenario": {
     "id": "walk-hallway-watertight-doorway",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "world": {
     "id": "hallway-open",
-    "content_version": "0.8.0"
+    "content_version": "0.15.0"
   },
   "places": {
     "start": "spawn-entrance",

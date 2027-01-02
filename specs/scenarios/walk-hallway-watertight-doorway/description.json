@@ -1,9 +1,9 @@
 {
-  "$comment": "Description for walk-hallway-watertight-doorway 0.1.0 on hallway-open 0.8.0. world-source.json identifies the pinned world draft. Text only; README.md stays normative.",
+  "$comment": "Description for walk-hallway-watertight-doorway 0.2.0 on hallway-open 0.15.0. world-source.json identifies the released world provenance. Text only; README.md stays normative.",
   "format": "livingproof-scenario-description/0.1",
   "scenario": {
     "id": "walk-hallway-watertight-doorway",
-    "revision": "0.1.0"
+    "revision": "0.2.0"
   },
   "mission": {
     "title": "Pass through a shipboard watertight doorway",
@@ -43,9 +43,9 @@
   },
   "world": {
     "id": "hallway-open",
-    "content_version": "0.8.0",
+    "content_version": "0.15.0",
     "title": "Open straight hallway with watertight doorway",
-    "description": "One straight hallway 1.50 m wide between the side walls, 6.00 m long, with 2.50 m-high walls and open floor edges at entrance and exit, with a doorway of 0.80 m clear width formed by two jambs (role obstacle, 2.49 m tall, 0.15 m thick along the hallway); a 0.30 m tall, 0.10 m thick coaming between the jambs, centred at x = 0.",
+    "description": "One straight hallway 1.50 m wide between the side walls, 6.00 m long, with 2.50 m-high walls and an open floor edge at entrance and a supported finish line at exit, with a doorway of 0.80 m clear width formed by two jambs (role obstacle, 2.49 m tall, 0.15 m thick along the hallway); a 0.30 m tall, 0.10 m thick coaming between the jambs, centred at x = 0.",
     "dimensions": {
       "clear_width": {
         "value": 1.5,
