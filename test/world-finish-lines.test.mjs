@@ -164,7 +164,8 @@ test('elevated 0.4 finish lines accept a single level step landing extending at 
   }
   // Elevation agreement within the 1 mm surface tolerance (ramp-height rounding) is accepted.
   const rounded = supportedElevated('ramp-ada');
-  floor(rounded, 'landing-top').centre[2] += 0.0005;
+  floor(rounded, 'landing-top').size[2] += 0.0005;
+  floor(rounded, 'landing-top').centre[2] += 0.00025;
   assert.deepEqual(boundaryErrors(rounded, ends(rounded)), []);
 });
 
@@ -182,11 +183,12 @@ test('elevated finish lines refuse floor-only, short, narrow, or missing floor e
   }
 });
 
-test('elevated finish lines refuse lowered, raised, or wrong-role landings', () => {
+test('elevated finish lines refuse lowered, raised, floating, invalid-thickness, or wrong-role landings', () => {
   for (const name of ELEVATED_WORLDS) {
     for (const dz of [-0.01, -0.002, 0.002, 0.01]) {
       const shifted = supportedElevated(name);
-      floor(shifted, 'landing-top').centre[2] += dz;
+      floor(shifted, 'landing-top').size[2] += dz;
+      floor(shifted, 'landing-top').centre[2] += dz / 2;
       refused(shifted, 'finish-line-unsupported', 'end-top');
     }
     for (const role of ['obstacle', 'ramp', 'floor']) {
@@ -194,6 +196,16 @@ test('elevated finish lines refuse lowered, raised, or wrong-role landings', () 
       floor(wrongRole, 'landing-top').role = role;
       refused(wrongRole, 'finish-line-unsupported', 'end-top');
     }
+  }
+
+  // Invalid step thickness or floating step box whose top matches the segment is still refused.
+  const targetZ = 0.68;
+  for (const [centreZ, sizeZ] of [[targetZ - 0.05, 0.1], [targetZ, 0], [targetZ + 0.1, -0.2]]) {
+    const badStep = supportedElevated('stairs-straight');
+    const landing = floor(badStep, 'landing-top');
+    landing.centre[2] = centreZ;
+    landing.size[2] = sizeZ;
+    refused(badStep, 'finish-line-unsupported', 'end-top');
   }
 });
 
@@ -214,10 +226,14 @@ test('elevated finish lines refuse tilted landings, tilted segments, non-box ste
   const tiltedMutations = [
     g => { g.pitch_deg = 5; },
     g => { g.roll_deg = 5; },
+    g => { g.yaw_deg = 45; },
     g => { g.pitch_deg = '5'; },
     g => { g.pitch_deg = Number.NaN; },
+    g => { g.axis = 'x'; g.pitch_deg = 0; },
     g => { g.rotation = [0, 0.1, 0]; },
     g => { g.quaternion = [0, 0, 0, 1]; },
+    g => { g.matrix = [1, 0, 0, 0]; },
+    g => { g.transform = { rotation: [0, 0, 0] }; },
     g => { g.type = 'steps'; },
   ];
   for (const mutate of tiltedMutations) {
@@ -226,7 +242,7 @@ test('elevated finish lines refuse tilted landings, tilted segments, non-box ste
     refused(w, 'finish-line-unsupported', 'end-top');
   }
 
-  // Ground-level finish lines also reject tilted floor boxes.
+  // Ground-level finish lines also reject tilted or rotated floor boxes.
   const tiltedFloor = supportedOpen();
   floor(tiltedFloor, 'floor').pitch_deg = 5;
   refused(tiltedFloor, 'finish-line-unsupported', 'exit');
@@ -236,6 +252,19 @@ test('elevated finish lines refuse tilted landings, tilted segments, non-box ste
   mixed.places.find(p => p.name === 'end-top').points[0][2] = 0.65;
   refused(mixed, 'finish-line-unsupported', 'end-top');
 
+  // Order-independent check: every segment point/reference must be within 1 mm of the step top.
+  for (const [z0, z1] of [[0.5, 0.5008], [0.5008, 0.5]]) {
+    const w = supportedElevated('stairs-straight');
+    const landing = floor(w, 'landing-top');
+    landing.size[2] = 0.4992;
+    landing.centre[2] = 0.4992 / 2;
+    const topPlace = w.places.find(p => p.name === 'end-top');
+    topPlace.points[0][2] = z0;
+    topPlace.points[1][2] = z1;
+    topPlace.reference[2] = 0.5;
+    refused(w, 'finish-line-unsupported', 'end-top');
+  }
+
   // Sub-millimetre elevation without a matching step box is rejected.
   const tiny = supportedOpen();
   const exitPlace = tiny.places.find(p => p.name === 'exit');
@@ -243,6 +272,24 @@ test('elevated finish lines refuse tilted landings, tilted segments, non-box ste
   exitPlace.points[1][2] = 0.0005;
   exitPlace.reference[2] = 0.0005;
   refused(tiny, 'finish-line-unsupported', 'exit');
+
+  // All-NaN, all-2D, and missing-reference segments do not bypass validation or throw.
+  const allNan = supportedElevated('stairs-straight');
+  const nanPlace = allNan.places.find(p => p.name === 'end-top');
+  nanPlace.points[0][2] = Number.NaN;
+  nanPlace.points[1][2] = Number.NaN;
+  nanPlace.reference[2] = Number.NaN;
+  refused(allNan, 'finish-line-unsupported', 'end-top');
+
+  const all2d = supportedOpen();
+  const p2d = all2d.places.find(p => p.name === 'exit');
+  p2d.points = p2d.points.map(([x, y]) => [x, y]);
+  p2d.reference = p2d.reference.slice(0, 2);
+  refused(all2d, 'finish-line-unsupported', 'exit');
+
+  const noRef = supportedElevated('stairs-straight');
+  delete noRef.places.find(p => p.name === 'end-top').reference;
+  assert.deepEqual(boundaryErrors(noRef, ends(noRef)), []);
 
   // Negative elevation is rejected even if a step box sits at that height.
   const negative = supportedElevated('stairs-straight');

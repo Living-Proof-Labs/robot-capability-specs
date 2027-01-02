@@ -186,10 +186,11 @@ its reference has `|z|` above floating-point rounding), all segment endpoints
 and its reference must lie at a single non-negative elevation within `0.001` m
 (1 mm, matching ramp-height rounding), and sweeping every point of the edge
 1.0 m along that outward normal must also stay within one level, unrotated
-axis-aligned `step` box whose top surface is within `0.001` m of that
-elevation. The base `floor` box support check still applies, separate adjoining
-`step` boxes do not combine, and a short, narrow, lowered, raised, tilted,
-non-box, or differently roled surface (such as `ramp` or `obstacle`) is refused
+axis-aligned `step` box resting on the floor (`z = 0`) with positive thickness
+whose top surface is within `0.001` m of every segment point and its reference.
+The base `floor` box support check still applies, separate adjoining `step`
+boxes do not combine, and a short, narrow, lowered, raised, floating, tilted,
+non-box, or surface with another role (such as `ramp` or `obstacle`) is refused
 with `finish-line-unsupported`.
 
 A world uses `finish-line` only when its `specification.world_contract_revision` is

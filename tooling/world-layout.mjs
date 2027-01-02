@@ -350,12 +350,13 @@ const SURFACE_TOL_M = 0.001; // 1 mm, matching livingproof-worlds/tools/validate
 
 function isLevelBox(box) {
   if (box.type !== undefined && box.type !== 'box') return false;
-  for (const key of ['pitch_deg', 'roll_deg']) {
+  for (const key of ['pitch_deg', 'roll_deg', 'yaw_deg']) {
     if (box[key] !== undefined && (typeof box[key] !== 'number' || !Number.isFinite(box[key]) || Math.abs(box[key]) > EPS)) {
       return false;
     }
   }
-  return box.rotation === undefined && box.quaternion === undefined;
+  return box.axis === undefined && box.rotation === undefined && box.quaternion === undefined &&
+    box.matrix === undefined && box.transform === undefined;
 }
 
 function sweptOnBox(a, b, box) {
@@ -373,14 +374,16 @@ function supportsFinishLine(a, b, floor) {
   return Math.abs(floor.centre[2] + floor.size[2] / 2) <= EPS && sweptOnBox(a, b, floor);
 }
 
-function supportsElevatedFinishLine(a, b, segment, geometry) {
-  const zs = [...segment.points, segment.reference].map(q => q[2]);
-  const targetZ = zs[0];
+function supportsElevatedFinishLine(a, b, segPoints, geometry) {
+  if (segPoints.length === 0) return false;
+  const zs = segPoints.map(q => q?.[2]);
   if (zs.some(z => typeof z !== 'number' || !Number.isFinite(z) || z < -EPS)) return false;
   if (Math.max(...zs) - Math.min(...zs) > SURFACE_TOL_M) return false;
   return geometry.some(g =>
     g.role === 'step' &&
-    Math.abs(g.centre[2] + g.size[2] / 2 - targetZ) <= SURFACE_TOL_M &&
+    g.size[2] > 0 &&
+    Math.abs(g.centre[2] - g.size[2] / 2) <= EPS &&
+    zs.every(z => Math.abs(g.centre[2] + g.size[2] / 2 - z) <= SURFACE_TOL_M) &&
     sweptOnBox(a, b, g));
 }
 
@@ -421,10 +424,13 @@ export function boundaryErrors(world, endpoints) {
     if (finish) {
       if (world.specification?.world_contract_revision !== '0.6.0') errors.push({ rule: 'finish-line-revision', subject: edge.name });
       if (!finishes.has(edge.name)) errors.push({ rule: 'finish-line-not-finish', subject: edge.name });
-      const elevated = segment?.type === 'segment' &&
-        [...segment.points, segment.reference].some(q => Math.abs(q[2]) > EPS);
+      const segPoints = segment?.type === 'segment' && Array.isArray(segment.points)
+        ? (segment.reference !== undefined ? [...segment.points, segment.reference] : segment.points)
+        : null;
+      const elevated = segPoints !== null && segPoints.some(q =>
+        typeof q?.[2] !== 'number' || !Number.isFinite(q[2]) || Math.abs(q[2]) > EPS);
       if (!floors.some(f => supportsFinishLine(edge.start, edge.end, f)) ||
-          (elevated && !supportsElevatedFinishLine(edge.start, edge.end, segment, world.geometry))) {
+          (elevated && !supportsElevatedFinishLine(edge.start, edge.end, segPoints, world.geometry))) {
         errors.push({ rule: 'finish-line-unsupported', subject: edge.name });
       }
     } else if (!floors.some(f => onOneSide(edge.start, edge.end, f, tol))) {
