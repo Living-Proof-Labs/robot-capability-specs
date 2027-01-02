@@ -343,19 +343,45 @@ function onOneSide(a, b, box, tol) {
 }
 
 // Revision 0.6.0: the whole finish line, swept 1.0 m along its outward normal, lies on one
-// level floor box. The swept region is convex, so containing its four corners contains it all.
+// level floor box (and, for an elevated segment, one level step box at the segment's elevation).
+// The swept region is convex, so containing its four corners contains it all.
 const FINISH_LINE_SUPPORT_M = 1.0;
+const SURFACE_TOL_M = 0.001; // 1 mm, matching livingproof-worlds/tools/validate.py
 
-function supportsFinishLine(a, b, floor) {
-  if (floor.type !== undefined && floor.type !== 'box') return false;
-  if (Math.abs(floor.centre[2] + floor.size[2] / 2) > EPS) return false;
+function isLevelBox(box) {
+  if (box.type !== undefined && box.type !== 'box') return false;
+  for (const key of ['pitch_deg', 'roll_deg']) {
+    if (box[key] !== undefined && (typeof box[key] !== 'number' || !Number.isFinite(box[key]) || Math.abs(box[key]) > EPS)) {
+      return false;
+    }
+  }
+  return box.rotation === undefined && box.quaternion === undefined;
+}
+
+function sweptOnBox(a, b, box) {
+  if (!isLevelBox(box)) return false;
   const d = sub(b, a), length = len(d);
   const normal = [d[1] / length, -d[0] / length];
   const corners = [a, b].flatMap(p => [
     p, [p[0] + normal[0] * FINISH_LINE_SUPPORT_M, p[1] + normal[1] * FINISH_LINE_SUPPORT_M],
   ]);
   return corners.every(p => [0, 1].every(k =>
-    Math.abs(p[k] - floor.centre[k]) <= floor.size[k] / 2 + EPS));
+    Math.abs(p[k] - box.centre[k]) <= box.size[k] / 2 + EPS));
+}
+
+function supportsFinishLine(a, b, floor) {
+  return Math.abs(floor.centre[2] + floor.size[2] / 2) <= EPS && sweptOnBox(a, b, floor);
+}
+
+function supportsElevatedFinishLine(a, b, segment, geometry) {
+  const zs = [...segment.points, segment.reference].map(q => q[2]);
+  const targetZ = zs[0];
+  if (zs.some(z => typeof z !== 'number' || !Number.isFinite(z) || z < -EPS)) return false;
+  if (Math.max(...zs) - Math.min(...zs) > SURFACE_TOL_M) return false;
+  return geometry.some(g =>
+    g.role === 'step' &&
+    Math.abs(g.centre[2] + g.size[2] / 2 - targetZ) <= SURFACE_TOL_M &&
+    sweptOnBox(a, b, g));
 }
 
 // Call after world-boundaries.schema.json validation. endpoints names the endpoint segments
@@ -391,14 +417,19 @@ export function boundaryErrors(world, endpoints) {
     }
     floorEdges.add(edge.name);
     const finish = edge.kind === 'finish-line';
+    const segment = places[edge.name];
     if (finish) {
       if (world.specification?.world_contract_revision !== '0.6.0') errors.push({ rule: 'finish-line-revision', subject: edge.name });
       if (!finishes.has(edge.name)) errors.push({ rule: 'finish-line-not-finish', subject: edge.name });
-      if (!floors.some(f => supportsFinishLine(edge.start, edge.end, f))) errors.push({ rule: 'finish-line-unsupported', subject: edge.name });
+      const elevated = segment?.type === 'segment' &&
+        [...segment.points, segment.reference].some(q => Math.abs(q[2]) > EPS);
+      if (!floors.some(f => supportsFinishLine(edge.start, edge.end, f)) ||
+          (elevated && !supportsElevatedFinishLine(edge.start, edge.end, segment, world.geometry))) {
+        errors.push({ rule: 'finish-line-unsupported', subject: edge.name });
+      }
     } else if (!floors.some(f => onOneSide(edge.start, edge.end, f, tol))) {
       errors.push({ rule: 'floor-edge-off-floor', subject: edge.name });
     }
-    const segment = places[edge.name];
     if (segment?.type === 'segment') {
       const order = (p, q) => p[0] - q[0] || p[1] - q[1];
       const ends = segment.points.map(xy).sort(order), mine = [edge.start, edge.end].sort(order);

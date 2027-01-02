@@ -138,3 +138,120 @@ test('crossing a supported finish line still ends the trial at that line', () =>
   assert.equal(boundaryCrossing(w, [-2.99, 0], [-3.01, 0], 'end-west'), 'end-west');
   assert.equal(boundaryCrossing(w, [0.7, 2], [0.8, 2], 'end-north'), 'wall-outer-second');
 });
+
+const ELEVATED_WORLDS = ['ramp-ada', 'ramp-industrial', 'stairs-straight'];
+
+function supportedElevated(name, landingExt = 1, floorExt = 1) {
+  const w = revise(structuredClone(json(`test/fixtures/worlds/${name}-0.1.0.world.json`)));
+  extend(floor(w, 'floor'), 0, 1, floorExt);
+  extend(floor(w, 'floor'), 0, -1, floorExt);
+  extend(floor(w, 'landing-top'), 0, 1, landingExt);
+  for (const edgeName of ['end-bottom', 'end-top']) edge(w, edgeName).kind = 'finish-line';
+  return w;
+}
+
+test('elevated 0.4 finish lines accept a single level step landing extending at least 1 m', () => {
+  for (const name of ELEVATED_WORLDS) {
+    for (const distance of [1, 1.5]) {
+      const w = supportedElevated(name, distance, distance);
+      assert.equal(validate(w), true, JSON.stringify(validate.errors));
+      assert.deepEqual(boundaryErrors(w, ends(w)), [], `${name} at ${distance}`);
+    }
+    // Historical 0.5.0 fixtures remain valid unchanged.
+    const old = json(`test/fixtures/worlds/${name}-0.1.0.world.json`);
+    assert.equal(validate(old), true, JSON.stringify(validate.errors));
+    assert.deepEqual(boundaryErrors(old, ends(old)), [], `${name} 0.5.0`);
+  }
+  // Elevation agreement within the 1 mm surface tolerance (ramp-height rounding) is accepted.
+  const rounded = supportedElevated('ramp-ada');
+  floor(rounded, 'landing-top').centre[2] += 0.0005;
+  assert.deepEqual(boundaryErrors(rounded, ends(rounded)), []);
+});
+
+test('elevated finish lines refuse floor-only, short, narrow, or missing floor extensions', () => {
+  for (const name of ELEVATED_WORLDS) {
+    for (const landingExt of [0, 0.5, 0.995, 0.999]) {
+      refused(supportedElevated(name, landingExt, 1), 'finish-line-unsupported', 'end-top');
+    }
+    const narrow = supportedElevated(name);
+    floor(narrow, 'landing-top').size[1] = 1.0;
+    refused(narrow, 'finish-line-unsupported', 'end-top');
+
+    const shortFloor = supportedElevated(name, 1, 0.5);
+    refused(shortFloor, 'finish-line-unsupported', 'end-top');
+  }
+});
+
+test('elevated finish lines refuse lowered, raised, or wrong-role landings', () => {
+  for (const name of ELEVATED_WORLDS) {
+    for (const dz of [-0.01, -0.002, 0.002, 0.01]) {
+      const shifted = supportedElevated(name);
+      floor(shifted, 'landing-top').centre[2] += dz;
+      refused(shifted, 'finish-line-unsupported', 'end-top');
+    }
+    for (const role of ['obstacle', 'ramp', 'floor']) {
+      const wrongRole = supportedElevated(name);
+      floor(wrongRole, 'landing-top').role = role;
+      refused(wrongRole, 'finish-line-unsupported', 'end-top');
+    }
+  }
+});
+
+test('separate adjoining step boxes do not combine to support an elevated finish line', () => {
+  const split = supportedElevated('stairs-straight', 0.5, 1);
+  // stairs-straight landing-top spans x = [0.42, 3.5] after +0.5 m; add a separate step for [3.5, 4.0].
+  split.geometry.push({
+    name: 'landing-ext',
+    type: 'box',
+    role: 'step',
+    centre: [3.75, 0, 0.34],
+    size: [0.5, 1.5, 0.68],
+  });
+  refused(split, 'finish-line-unsupported', 'end-top');
+});
+
+test('elevated finish lines refuse tilted landings, tilted segments, non-box steps, and invalid z', () => {
+  const tiltedMutations = [
+    g => { g.pitch_deg = 5; },
+    g => { g.roll_deg = 5; },
+    g => { g.pitch_deg = '5'; },
+    g => { g.pitch_deg = Number.NaN; },
+    g => { g.rotation = [0, 0.1, 0]; },
+    g => { g.quaternion = [0, 0, 0, 1]; },
+    g => { g.type = 'steps'; },
+  ];
+  for (const mutate of tiltedMutations) {
+    const w = supportedElevated('ramp-ada');
+    mutate(floor(w, 'landing-top'));
+    refused(w, 'finish-line-unsupported', 'end-top');
+  }
+
+  // Ground-level finish lines also reject tilted floor boxes.
+  const tiltedFloor = supportedOpen();
+  floor(tiltedFloor, 'floor').pitch_deg = 5;
+  refused(tiltedFloor, 'finish-line-unsupported', 'exit');
+
+  // Mixed-z (tilted) finish segment exceeding 1 mm spread is rejected.
+  const mixed = supportedElevated('stairs-straight');
+  mixed.places.find(p => p.name === 'end-top').points[0][2] = 0.65;
+  refused(mixed, 'finish-line-unsupported', 'end-top');
+
+  // Sub-millimetre elevation without a matching step box is rejected.
+  const tiny = supportedOpen();
+  const exitPlace = tiny.places.find(p => p.name === 'exit');
+  exitPlace.points[0][2] = 0.0005;
+  exitPlace.points[1][2] = 0.0005;
+  exitPlace.reference[2] = 0.0005;
+  refused(tiny, 'finish-line-unsupported', 'exit');
+
+  // Negative elevation is rejected even if a step box sits at that height.
+  const negative = supportedElevated('stairs-straight');
+  const topPlace = negative.places.find(p => p.name === 'end-top');
+  topPlace.points[0][2] = -0.05;
+  topPlace.points[1][2] = -0.05;
+  topPlace.reference[2] = -0.05;
+  const landing = floor(negative, 'landing-top');
+  landing.centre[2] = -0.1;
+  landing.size[2] = 0.1;
+  refused(negative, 'finish-line-unsupported', 'end-top');
+});
