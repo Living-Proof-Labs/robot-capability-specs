@@ -181,6 +181,18 @@ drop-off less than 1.0 m beyond any part of it. The 1.0 m minimum allows only
 floating-point rounding; a drop-off exactly 1.0 m beyond the line is allowed. The trial
 region itself does not extend with the floor.
 
+When a `finish-line` matches an elevated segment place (any segment point or
+its reference has `|z|` above floating-point rounding), all segment endpoints
+and its reference must lie at a single non-negative elevation within `0.001` m
+(1 mm, matching ramp-height rounding), and sweeping every point of the edge
+1.0 m along that outward normal must also stay within one level, unrotated
+axis-aligned `step` box resting on the floor (`z = 0`) with positive thickness
+whose top surface is within `0.001` m of every segment point and its reference.
+The base `floor` box support check still applies, separate adjoining `step`
+boxes do not combine, and a short, narrow, lowered, raised, floating, tilted,
+non-box, or surface with another role (such as `ramp` or `obstacle`) is refused
+with `finish-line-unsupported`.
+
 A world uses `finish-line` only when its `specification.world_contract_revision` is
 `0.6.0`. Revision 0.6.0 also allows endpoints to remain `floor-edge`. Worlds released
 under earlier revisions keep their bytes and contract revisions; bounded revision 0.5.0
