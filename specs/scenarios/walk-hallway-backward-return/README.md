@@ -40,9 +40,9 @@ No world files are added or edited.
 | `return-region` | scenario data | `x ∈ [-3.0, -1.5]`, `y ∈ [-0.75, 0.75]` | Start-end 1.50 m × 1.50 m region where the backward return completes |
 
 `places.exit` is intentionally omitted. In `livingproof-verifier`'s boundary
-plan (`plan_boundary(..., exit=None)`), every open floor edge (`entrance` at
-`x = -3.0` and `exit` at `x = +3.0`) ends the execution as `left-world` instead
-of prematurely ending the round trip as `mission-done`.
+plan (`plan_boundary(..., exit=None)`), both end boundaries (`entrance` `floor-edge` at
+`x = -3.0` and `exit` `finish-line` at `x = +3.0`, on floor extending to `x = +4.0`) end
+the execution as `left-world` instead of prematurely ending the round trip as `mission-done`.
 
 ## Phases and evidence rules
 

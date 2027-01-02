@@ -35,7 +35,7 @@ test('walk-hallway-backward-return: v0.2 schemas validate and match world proven
   assert.deepEqual(p.scenario, d.scenario);
   assert.deepEqual(p.world, { id: world.id, content_version: world.content_version });
   assert.equal('command' in p, false);
-  assert.equal('exit' in p.places, false, 'exit must be omitted so floor edges do not end a round trip as mission-done');
+  assert.equal('exit' in p.places, false, 'exit must be omitted so end boundaries do not end a round trip as mission-done');
   assert.equal(p.phases.length, 2);
   assert.equal(p.phases[0].kind, 'reach-region');
   assert.equal(p.phases[1].kind, 'return-to-region');

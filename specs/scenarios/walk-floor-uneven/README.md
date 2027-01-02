@@ -19,7 +19,7 @@ defined in [robot and configuration profiles](../../robots/README.md); terms in 
 
 | Feature | Geometry | Size and position |
 | --- | --- | --- |
-| Corridor | `floor`, `wall-left`, `wall-right` | 6.00 m long, 1.50 m clear width, 2.50 m walls |
+| Corridor | `floor`, `wall-left`, `wall-right` | 6.00 m trial region (floor 7.00 m long, extending 1.00 m beyond the `exit` `finish-line`), 1.50 m clear width, 2.50 m walls |
 | Floor bumps | `bump-1`, `bump-2` (role `step`) | Walkable floor plates: 0.60 m × 1.50 m × 0.02 m at `x = -0.90 m`, and 0.60 m × 1.50 m × 0.03 m at `x = +0.60 m` |
 | Floor debris | `debris-1`, `debris-2`, `debris-3` (role `obstacle`) | Staggered low blocks (0.06–0.08 m tall) at `(-1.65, -0.48)`, `(-0.15, +0.45)`, and `(+1.35, -0.45)` |
 

@@ -19,8 +19,8 @@ defined in [robot and configuration profiles](../../robots/README.md); terms in 
 
 | Feature | Geometry | Size and position |
 | --- | --- | --- |
-| Corridor | `floor`, `wall-left`, `wall-right` | 8.00 m long, 1.50 m clear width, 2.50 m walls |
-| Top landing | `landing-top` (role `step`) | 2.21 m long × 1.50 m wide × 0.3189 m tall, start `spawn-top` at `x = 3.5, z = 0.3189` |
+| Corridor | `floor`, `wall-left`, `wall-right` | 8.00 m trial region (floor 10.00 m long, extending 1.00 m beyond both `finish-line` ends), 1.50 m clear width, 2.50 m walls |
+| Top landing | `landing-top` (role `step`) | 3.21 m long × 1.50 m wide × 0.3189 m tall (`x ∈ [1.79, 5.00]`, extending 1.00 m beyond `end-top`), start `spawn-top` at `x = 3.5, z = 0.3189` |
 | ADA ramp | `ramp-ada` (role `ramp`, type `box`) | 3.60 m long × 1.50 m wide × 0.02 m thick, descending at 1:12 (4.76 deg) to the `z = 0` floor |
 
 ## Evaluators

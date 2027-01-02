@@ -35,7 +35,7 @@ test('walk-hallway-turn-return: v0.2 schemas validate and match world provenance
   assert.deepEqual(p.scenario, d.scenario);
   assert.deepEqual(p.world, { id: world.id, content_version: world.content_version });
   assert.equal('command' in p, false);
-  assert.equal('exit' in p.places, false, 'exit must be omitted so floor edges do not end a round trip as mission-done');
+  assert.equal('exit' in p.places, false, 'exit must be omitted so end boundaries do not end a round trip as mission-done');
   assert.equal(source.sha256, digest(WORLD_PATH));
   assert.equal(source.manifest_sha256, digest(MANIFEST_PATH));
   assert.equal(json(MANIFEST_PATH).files['world.json'], digest(WORLD_PATH));

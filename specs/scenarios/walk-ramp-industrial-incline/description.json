@@ -7,7 +7,7 @@
   },
   "mission": {
     "title": "Walk up an industrial 1:8 ramp",
-    "description": "The robot starts at spawn-bottom of ramp-industrial 0.1.0, climbs the 3.20 m pitched industrial 1:8 ramp onto the 0.42 m elevated top landing, and crosses end-top without touching the side walls, straying past its route limit, or falling.",
+    "description": "The robot starts at spawn-bottom of ramp-industrial 0.2.0, climbs the 3.20 m pitched industrial 1:8 ramp onto the 0.42 m elevated top landing, and crosses end-top without touching the side walls, straying past its route limit, or falling.",
     "success_criteria": [
       {
         "evaluator": "hallway-exit-reached",

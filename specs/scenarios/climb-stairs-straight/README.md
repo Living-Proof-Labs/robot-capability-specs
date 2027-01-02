@@ -19,9 +19,9 @@ defined in [robot and configuration profiles](../../robots/README.md); terms in 
 
 | Feature | Geometry | Size and position |
 | --- | --- | --- |
-| Stairwell | `floor`, `wall-left`, `wall-right` | 6.00 m long, 1.50 m clear width, 2.50 m walls |
+| Stairwell | `floor`, `wall-left`, `wall-right` | 6.00 m trial region (floor 8.00 m long, extending 1.00 m beyond both `finish-line` ends), 1.50 m clear width, 2.50 m walls |
 | Stairs | `stair-1`, `stair-2`, `stair-3` (role `step`) | Three 0.28 m treads rising in 0.17 m increments (0.17 m, 0.34 m, 0.51 m), 1.50 m wide |
-| Top landing | `landing-top` (role `step`) | 2.58 m long × 1.50 m wide × 0.68 m tall (`x ∈ [0.42, 3.00]`), region `landing` (`x ∈ [0.5, 2.9], z = 0.68`) |
+| Top landing | `landing-top` (role `step`) | 3.58 m long × 1.50 m wide × 0.68 m tall (`x ∈ [0.42, 4.00]`, extending 1.00 m beyond `end-top`), region `landing` (`x ∈ [0.5, 2.9], z = 0.68`) |
 
 ## Evaluators
 
@@ -64,4 +64,4 @@ in `livingproof-evaluator-scenario` 2.7.0. Robot adapters do not yet declare
 `climb-stairs-straight` support, and no robot `PASS` is claimed. Qualification across Unitree G1,
 Unitree Go1 and Booster T1 in MuJoCo and Gazebo is tracked in `release-qualification`.
 
-Note on stair proof evidence: in the paired origin proofs for `livingproof-worlds#143` ([independent readback](https://github.com/Living-Proof-Labs/livingproof-worlds/issues/143)), Unitree Go1 in MuJoCo exited `climb-stairs-straight` across the entrance `end-bottom` edge and fell before `end-bottom` in `descend-stairs-straight`, so the intended stair finish crossings remain unproven on that controller even though the supported finish-line geometry is validated.
+Note on stair proof evidence: in the paired origin proofs for `livingproof-worlds#143` ([independent readback](https://github.com/Living-Proof-Labs/livingproof-worlds/issues/143#issuecomment-8296983952)), Unitree Go1 in MuJoCo exited `climb-stairs-straight` across the entrance `end-bottom` edge and fell before `end-bottom` in `descend-stairs-straight`, so the intended stair finish crossings remain unproven on that controller even though the supported finish-line geometry is validated.

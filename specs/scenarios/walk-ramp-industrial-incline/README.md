@@ -19,9 +19,9 @@ defined in [robot and configuration profiles](../../robots/README.md); terms in 
 
 | Feature | Geometry | Size and position |
 | --- | --- | --- |
-| Corridor | `floor`, `wall-left`, `wall-right` | 8.00 m long, 1.50 m clear width, 2.50 m walls |
+| Corridor | `floor`, `wall-left`, `wall-right` | 8.00 m trial region (floor 10.00 m long, extending 1.00 m beyond both `finish-line` ends), 1.50 m clear width, 2.50 m walls |
 | Industrial ramp | `ramp-industrial` (role `ramp`, type `box`) | 3.20 m long × 1.50 m wide × 0.02 m thick, pitched +7.13 deg (1:8 grade) along `+x` |
-| Top landing | `landing-top` (role `step`) | 2.41 m long × 1.50 m wide × 0.4168 m tall, region `landing` (`x ∈ [1.8, 3.9], z = 0.4168`) |
+| Top landing | `landing-top` (role `step`) | 3.41 m long × 1.50 m wide × 0.4168 m tall (`x ∈ [1.59, 5.00]`, extending 1.00 m beyond `end-top`), region `landing` (`x ∈ [1.8, 3.9], z = 0.4168`) |
 
 ## Evaluators
 

@@ -48,6 +48,8 @@ for (const s of SCENARIOS) {
     assert.deepEqual(p.world, { id: world.id, content_version: world.content_version });
     assert.equal(d.world.id, s.world);
     assert.equal(d.world.content_version, s.ver);
+    assert.ok(!d.mission.description.includes(`${s.world} 0.1.0`), `${s.id} mission description cites stale world version`);
+    assert.ok(d.mission.description.includes(`${s.world} ${s.ver}`), `${s.id} mission description missing ${s.world} ${s.ver}`);
     assert.equal('command' in p, false);
     assert.equal(source.sha256, digest(WORLD_PATH));
     assert.equal(source.fixture, WORLD_PATH);
